@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title>PUTRA ASGAR PLAYER DOSSIER PRO</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <img src="assets/logo-putra-asgar.png" alt="Logo Putra Asgar FC">
+      <div><strong>PUTRA ASGAR</strong><span>PLAYER DOSSIER PRO</span></div>
+    </div>
+    <nav>
+      <a class="active" href="#dashboard">▦ <span>Dashboard</span></a>
+      <a href="#players">♙ <span>Data Pemain</span></a>
+      <a href="#attendance">✓ <span>Absensi</span></a>
+      <a href="#playing-time">◷ <span>Playing Time</span></a>
+      <a href="#tips">◎ <span>Evaluasi TIPS</span></a>
+      <a href="#scouting">⌖ <span>Scouting</span></a>
+      <a href="#reports">▤ <span>Laporan Pemain</span></a>
+      <a href="#users">♧ <span>Manajemen Pengguna</span></a>
+    </nav>
+    <div class="sidebar-foot">LASKAR DOMBA SAKTI<br><small>EST. 2018 · GARUT</small></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Buka menu">☰</button>
+      <div><span class="eyebrow">SISTEM MANAJEMEN PEMAIN</span><h1 id="pageTitle">Dashboard</h1></div>
+      <div class="user-chip"><span class="avatar">A</span><span><b>Administrator</b><small>Mode Pratinjau</small></span></div>
+    </header>
+
+    <section class="welcome">
+      <div><p class="eyebrow">PUTRA ASGAR FC · 2018–2026</p><h2>Bangun pemain.<br><em>Ukur perkembangan.</em></h2>
+      <p class="welcome-copy">Pusat data dan pemantauan perkembangan pemain Laskar Domba Sakti.</p></div>
+      <img src="assets/logo-putra-asgar.png" alt="" class="welcome-logo">
+    </section>
+
+    <section class="stats" aria-label="Ringkasan">
+      <article class="stat-card"><span>Total Pemain</span><strong id="totalPlayers">150</strong><small>Seluruh kelompok usia</small></article>
+      <article class="stat-card"><span>Kelompok Usia</span><strong>KU-8—KU-16</strong><small>Data contoh dashboard</small></article>
+      <article class="stat-card"><span>Kehadiran Rata-rata</span><strong>92%</strong><small>Ilustrasi data</small></article>
+      <article class="stat-card"><span>Evaluasi TIPS</span><strong>79,5</strong><small>Contoh nilai rata-rata</small></article>
+    </section>
+
+    <section class="content-grid">
+      <article class="panel player-panel" id="players">
+        <div class="panel-head"><div><p class="eyebrow">DATABASE AKADEMI</p><h3>Pemain terbaru</h3></div><span class="tag">DATA DEMO</span></div>
+        <div class="table-wrap"><table><thead><tr><th>Nama pemain</th><th>Kelompok</th><th>Posisi</th><th>Status</th></tr></thead>
+        <tbody id="playerRows"></tbody></table></div>
+      </article>
+      <article class="panel focus-panel">
+        <p class="eyebrow">STANDAR PEMBINAAN</p><h3>Development focus</h3>
+        <div class="metric"><div><span>Kehadiran latihan</span><b>≥ 75%</b></div><div class="track"><i style="width:75%"></i></div></div>
+        <div class="metric"><div><span>Equal Playing Time</span><b>≥ 50%</b></div><div class="track"><i style="width:50%"></i></div></div>
+        <div class="metric"><div><span>Evaluasi TIPS</span><b>4 aspek</b></div><p class="muted">Technique · Insight · Personality · Speed</p></div>
+        <div class="note">Target pembinaan ditampilkan sebagai acuan awal dan dapat disesuaikan oleh administrator.</div>
+      </article>
+    </section>
+
+    <section class="panel roadmap">
+      <p class="eyebrow">PENGEMBANGAN SISTEM</p><h3>Modul yang akan kita aktifkan bertahap</h3>
+      <div class="roadmap-items"><span>01 · Database pemain</span><span>02 · Absensi</span><span>03 · Playing time</span><span>04 · Evaluasi TIPS</span><span>05 · Portal orang tua</span><span>06 · Laporan digital</span></div>
+    </section>
+    <footer>© 2026 PUTRA ASGAR FC · PLAYER DOSSIER PRO <span>Versi awal · Frontend demo</span></footer>
+  </main>
+  <script src="js/app.js"></script>
+</body>
+</html>
