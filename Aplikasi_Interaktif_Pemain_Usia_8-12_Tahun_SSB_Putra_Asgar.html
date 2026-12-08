@@ -1,0 +1,3114 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="vitals">
+  <title>Sistem Penilaian, Presensi &amp; Rapor Pemain KU 8–12 — SSB Putra Asgar FC</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=Figtree:wght@300..900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Vitals style tokens */
+      --background: #ffffff;
+      --surface-container-low: #f1f7f8;
+      --surface-container: #e3f1f3;
+      --surface-container-high: #d5e9ec;
+
+      --on-surface: #1b2b33;
+      --on-surface-variant: #46585f;
+
+      --outline: #7b9198;
+      --outline-variant: #d5e3e5;
+
+      --primary: #0f7c8a;
+      --on-primary: #ffffff;
+      --primary-hover: #0b626d;
+      --primary-container: #e3f1f3;
+      --on-primary-container: #0a5560;
+      --secondary: #1d5e3a;
+      --tertiary: #2e7d4f;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      --data-1: #0f7c8a;
+      --data-2: #2e7d4f;
+      --data-3: #b86e00;
+      --data-4: #5c5fb0;
+      --data-context: #b8c7ca;
+
+      --font-headline: 'Figtree', sans-serif;
+      --font-body: 'Atkinson Hyperlegible', sans-serif;
+      --font-label: 'Figtree', sans-serif;
+
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+
+      --top-bar: 6px solid var(--primary);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 1px 2px rgb(27 43 51 / 0.05), 0 6px 16px rgb(27 43 51 / 0.05);
+
+      /* 2. Shared foundation tokens */
+      --positive: #2e7d4f;
+      --warning: #b86e00;
+      --warning-ink: #7a4800;
+      --warning-container: #fdf4e3;
+      --positive-container: #e7f4ec;
+      --error-container: #fbeaea;
+      --focus: #0f7c8a;
+
+      /* Type scale (Dashboard / Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .app-shell {
+      border-top: var(--top-bar);
+      min-height: 100vh;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header block */
+    .masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-lg);
+      align-items: start;
+      padding-bottom: var(--space-md);
+      border-bottom: var(--card-border);
+    }
+    .kicker {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      letter-spacing: -0.015em;
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .lede {
+      font-size: 1.04em;
+      line-height: 1.6;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: var(--space-sm) 0 0 0;
+    }
+    .masthead-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--body-size);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+    .btn-secondary {
+      background-color: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--surface-container-low);
+    }
+    .btn-subtle {
+      background-color: var(--background);
+      color: var(--on-surface-variant);
+      border-color: var(--outline-variant);
+    }
+    .btn-subtle:hover:not(:disabled) {
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-danger-outline {
+      background-color: var(--background);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger-outline:hover:not(:disabled) {
+      background-color: var(--error-container);
+    }
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+    }
+
+    /* Chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background-color: var(--positive-container);
+      color: var(--secondary);
+      white-space: nowrap;
+    }
+    .chip[data-status="info"] {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .chip[data-status="warn"] {
+      background-color: var(--warning-container);
+      color: var(--warning-ink);
+    }
+    .chip[data-status="alert"] {
+      background-color: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Cards & Status Accent Bars */
+    .card {
+      background-color: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--card-lift);
+    }
+    .status-card {
+      background-color: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--card-lift);
+      transition: transform var(--dur-short) var(--ease-out);
+    }
+    .status-card[data-status="ok"] { border-left-color: var(--tertiary); }
+    .status-card[data-status="warn"] { border-left-color: var(--warning); }
+    .status-card[data-status="alert"] { border-left-color: var(--error); }
+
+    /* Form Controls */
+    .controls-panel {
+      background-color: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .field input[type="text"],
+    .field input[type="search"],
+    .field input[type="date"],
+    .field input[type="number"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      transition: box-shadow var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .field select {
+      padding-right: var(--space-xl);
+    }
+    .field textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--primary-container);
+      border-color: var(--primary);
+    }
+
+    /* Callouts */
+    .callout {
+      background-color: var(--primary-container);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      color: var(--on-primary-container);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .callout-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .callout p {
+      margin: 0;
+      max-width: 70ch;
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .kpi-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0 0;
+    }
+    .kpi-caption[data-status="ok"] { color: var(--secondary); font-weight: 700; }
+    .kpi-caption[data-status="warn"] { color: var(--warning-ink); font-weight: 700; }
+    .kpi-caption[data-status="alert"] { color: var(--error); font-weight: 700; }
+
+    /* Navigation Tabs */
+    .tab-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      background-color: var(--background);
+      padding: var(--space-sm) var(--space-md) 0 var(--space-md);
+      border-radius: var(--rounded-lg) var(--rounded-lg) 0 0;
+    }
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 46px;
+      padding: var(--space-sm) var(--space-md);
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background-color: var(--surface-container-low);
+    }
+    .tab-btn[aria-selected="true"] {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .tab-panel {
+      display: none;
+      gap: var(--space-lg);
+      animation: panelFade var(--dur-short) var(--ease-out);
+    }
+    .tab-panel.active {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Headings inside Panels */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .section-sub {
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0 0;
+      max-width: 65ch;
+    }
+
+    /* Two-column Grids */
+    .two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .equal-two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Chart Wrappers */
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 300px;
+    }
+    .chart-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .chart-note {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-md) 0;
+    }
+
+    /* Tables */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background-color: var(--background);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th {
+      background-color: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      white-space: nowrap;
+    }
+    td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover {
+      background-color: var(--surface-container-low);
+    }
+
+    /* Target / Reference Range Meters */
+    .range-meter {
+      position: relative;
+      height: 12px;
+      border-radius: var(--rounded-full);
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+      overflow: hidden;
+      min-width: 120px;
+    }
+    .range-band-bg {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background-color: var(--positive-container);
+      border-left: 1px dashed var(--tertiary);
+    }
+    .range-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      border-radius: var(--rounded-full);
+      background-color: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .range-fill[data-status="ok"] { background-color: var(--tertiary); }
+    .range-fill[data-status="warn"] { background-color: var(--warning); }
+    .range-fill[data-status="alert"] { background-color: var(--error); }
+
+    /* Attendance Radio Pills */
+    .att-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .att-pill {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .att-pill[aria-pressed="true"][data-val="Hadir"] {
+      background-color: var(--positive-container);
+      color: var(--secondary);
+      border-color: var(--tertiary);
+    }
+    .att-pill[aria-pressed="true"][data-val="Sakit"] {
+      background-color: var(--warning-container);
+      color: var(--warning-ink);
+      border-color: var(--warning);
+    }
+    .att-pill[aria-pressed="true"][data-val="Izin"] {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+    .att-pill[aria-pressed="true"][data-val="Alpa"] {
+      background-color: var(--error-container);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    /* Slider + Number Dual Inputs */
+    .tip-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 86px;
+      gap: var(--space-md);
+      align-items: end;
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .tip-row:last-of-type { border-bottom: none; }
+    .tip-slider-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .tip-slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .tip-slider-head label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .tip-desc {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 36px;
+    }
+
+    /* Dossier Profile Card Container Query */
+    .card-wrapper { container-type: inline-size; }
+    .dossier-bio-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-md);
+      align-items: center;
+    }
+    @container (min-width: 520px) {
+      .dossier-bio-grid {
+        grid-template-columns: minmax(0, 1fr) auto;
+      }
+    }
+    .bio-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .meta-item-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+    .meta-item-val {
+      font-weight: 700;
+      color: var(--on-surface);
+      margin-top: var(--space-xs);
+    }
+
+    /* Inline feedback banner */
+    .feedback-msg {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      display: none;
+    }
+    .feedback-msg.show { display: block; }
+    .feedback-msg[data-type="ok"] {
+      background-color: var(--positive-container);
+      color: var(--secondary);
+      border: 1px solid var(--tertiary);
+    }
+    .feedback-msg[data-type="alert"] {
+      background-color: var(--error-container);
+      color: var(--error);
+      border: 1px solid var(--error);
+    }
+
+    /* Preset / Topic Chips Row */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .preset-btn {
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-btn:hover {
+      background-color: var(--surface-container);
+      border-color: var(--primary);
+    }
+
+    /* Collapsible Panel */
+    .collapsible-panel {
+      display: none;
+      margin-top: var(--space-md);
+      padding: var(--space-lg);
+      border-radius: var(--rounded-lg);
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline-variant);
+    }
+    .collapsible-panel.open {
+      display: block;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .qr-badge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background-color: var(--surface-container-low);
+      text-align: center;
+      gap: var(--space-xs);
+    }
+
+    .footer-note {
+      padding: var(--space-lg) 0 var(--space-xl) 0;
+      border-top: 1px solid var(--outline-variant);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .empty-state {
+      padding: var(--space-xl);
+      text-align: center;
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded-lg);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface-variant);
+    }
+
+    /* Mobile breakpoint */
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .masthead {
+        grid-template-columns: 1fr;
+      }
+      .masthead-actions {
+        justify-content: flex-start;
+      }
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+      .tab-nav {
+        padding: var(--space-xs) var(--space-sm) 0 var(--space-sm);
+      }
+      .tab-btn {
+        font-size: 0.875rem;
+        padding: var(--space-xs) var(--space-sm);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <main class="page-grid">
+
+      <!-- Masthead -->
+      <header class="masthead">
+        <div>
+          <p class="kicker">SSB Putra Asgar FC • Lap. Korem 062/Tarumanagara, Garut • Kurikulum Filanesia &amp; LTAD</p>
+          <h1 class="title">Sistem Penilaian, Presensi &amp; Rapor Pemain KU 8–12</h1>
+          <p class="lede">
+            Pusat data pembinaan kategori grassroots untuk Pelatih, Sekretaris KU, Manajer KU, dan Orang Tua Siswa — memantau evaluasi T.I.P.S, syarat presensi latihan minimal 75%, serta jaminan Equal Playing Time minimal 50%.
+          </p>
+        </div>
+        <div class="masthead-actions">
+          <span class="chip" data-status="info">Data Simulasi KU 8–12 (2026)</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="exportAllCsvZipSummary()">
+            <i data-lucide="download" aria-hidden="true"></i>
+            Ekspor Rapor CSV
+          </button>
+          <button type="button" id="btn-reset-data" class="btn btn-danger-outline btn-sm" onclick="handleResetData(this)">
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            Reset Data Awal
+          </button>
+        </div>
+      </header>
+
+      <!-- Global Controls & Role Lens -->
+      <section class="controls-panel" aria-label="Filter Kelompok Usia dan Sudut Pandang Peran">
+        <div class="field">
+          <label for="filter-ku">Kelompok Usia (KU 8–12)</label>
+          <select id="filter-ku" onchange="onFilterKuChange(this.value)">
+            <option value="ALL">Semua KU Grassroots (8–12 Tahun)</option>
+            <option value="KU-8 (2018)">KU-8 (Kelahiran 2018)</option>
+            <option value="KU-9 (2017)">KU-9 (Kelahiran 2017)</option>
+            <option value="KU-10 (2016)">KU-10 (Kelahiran 2016)</option>
+            <option value="KU-11 (2015)">KU-11 (Kelahiran 2015)</option>
+            <option value="KU-12 (2014)">KU-12 (Kelahiran 2014)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filter-role">Sudut Pandang Peran</label>
+          <select id="filter-role" onchange="onRoleChange(this.value)">
+            <option value="manager">Manajer KU 8–12 (Kepatuhan &amp; Dossier)</option>
+            <option value="coach">Pelatih (Penilaian T.I.P.S &amp; Menit Laga)</option>
+            <option value="secretary">Sekretaris KU (Daftar Hadir &amp; Master Pemain)</option>
+            <option value="parent">Orang Tua Siswa (Rapor &amp; Profil Anak)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filter-search">Cari Nama atau ID Pemain</label>
+          <input type="search" id="filter-search" oninput="onSearchChange(this.value)" placeholder="Contoh: Daffa atau PA-U10…">
+        </div>
+      </section>
+
+      <!-- Contextual Role Guidance Banner -->
+      <aside id="role-callout" class="callout" aria-live="polite">
+        <div>
+          <h2 class="callout-title" id="role-callout-title">Fokus Manajer KU 8–12: Audit Kepatuhan 75% Presensi &amp; 50% Equal Playing Time</h2>
+          <p id="role-callout-body">Pantau keseimbangan jam bermain seluruh siswa grassroots agar tidak ada pemain yang tertinggal di bawah 50%, sekaligus memastikan disiplin presensi minimal 75%.</p>
+        </div>
+        <span class="chip" data-status="info" id="role-badge-text">Peran: Manajer KU</span>
+      </aside>
+
+      <!-- 4 Headline KPI Status Cards -->
+      <section class="kpi-grid" aria-label="Ringkasan Indikator Utama KU 8–12">
+        <article class="status-card" id="kpi-card-players" data-status="info">
+          <p class="kpi-label">Pemain Aktif Terfilter</p>
+          <p class="kpi-value" id="kpi-val-players">0 Siswa</p>
+          <p class="kpi-caption" id="kpi-cap-players">Struktur Master_Pemain KU 8–12</p>
+        </article>
+        <article class="status-card" id="kpi-card-att" data-status="ok">
+          <p class="kpi-label">Kepatuhan Presensi (Min. 75%)</p>
+          <p class="kpi-value" id="kpi-val-att">0%</p>
+          <p class="kpi-caption" id="kpi-cap-att">Memuat status kehadiran…</p>
+        </article>
+        <article class="status-card" id="kpi-card-ept" data-status="ok">
+          <p class="kpi-label">Equal Playing Time (Min. 50%)</p>
+          <p class="kpi-value" id="kpi-val-ept">0%</p>
+          <p class="kpi-caption" id="kpi-cap-ept">Memuat jaminan menit bermain…</p>
+        </article>
+        <article class="status-card" id="kpi-card-tips" data-status="ok">
+          <p class="kpi-label">Rata-rata Skor T.I.P.S</p>
+          <p class="kpi-value" id="kpi-val-tips">0,0</p>
+          <p class="kpi-caption" id="kpi-cap-tips">Target standar Filanesia: 70–100</p>
+        </article>
+      </section>
+
+      <!-- Workspace Navigation Tabs -->
+      <nav class="tab-nav" role="tablist" aria-label="Modul Aplikasi SSB Putra Asgar">
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-overview" aria-selected="true" onclick="switchTab('overview')">
+          <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+          Ringkasan &amp; Kepatuhan
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-presensi" aria-selected="false" onclick="switchTab('presensi')">
+          <i data-lucide="clipboard-check" aria-hidden="true"></i>
+          Daftar Hadir (Presensi)
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-penilaian" aria-selected="false" onclick="switchTab('penilaian')">
+          <i data-lucide="sliders-horizontal" aria-hidden="true"></i>
+          Penilaian T.I.P.S &amp; Match
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-rapor" aria-selected="false" onclick="switchTab('rapor')">
+          <i data-lucide="file-badge" aria-hidden="true"></i>
+          Rapor &amp; Profil Pemain
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-btn-database" aria-selected="false" onclick="switchTab('database')">
+          <i data-lucide="database" aria-hidden="true"></i>
+          Database Player Dossier
+        </button>
+      </nav>
+
+      <!-- TAB 1: RINGKASAN & KEPATUHAN -->
+      <section id="panel-overview" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-overview">
+        <div class="two-col">
+          <div class="card">
+            <h2 class="chart-title">Perbandingan Presensi Latihan vs. Equal Playing Time per Pemain</h2>
+            <p class="chart-note">Garis putus hijau menandai syarat presensi minimal 75%; garis putus biru-teal menandai jaminan menit bermain minimal 50%.</p>
+            <div class="chart-wrap">
+              <canvas id="chart-compliance"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <h2 class="chart-title">Profil Rata-rata T.I.P.S Skuad Terfilter</h2>
+            <p class="chart-note">Pencapaian empat dimensi Kurikulum Filanesia (Technique, Insight, Personality, Speed) dibanding batas standar minimal 70.</p>
+            <div class="chart-wrap">
+              <canvas id="chart-squad-tips"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Matriks Kepatuhan Pemain &amp; Tindak Lanjut Manajer KU</h2>
+              <p class="section-sub">Menampilkan seluruh siswa terfilter beserta status pemenuhan syarat presensi (≥75%), hak bermain Equal Playing Time (≥50%), dan indeks T.I.P.S terbaru.</p>
+            </div>
+          </div>
+          <div id="overview-table-container"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: DAFTAR HADIR (PRESENSI) -->
+      <section id="panel-presensi" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-presensi">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Input Daftar Hadir Sesi Latihan (Presensi_Latihan)</h2>
+              <p class="section-sub">Sekretaris KU atau Pelatih mencatat kehadiran per sesi latihan di Lapangan Korem 062. Sistem otomatis menghitung rasio terhadap syarat minimal 75%.</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="att-date">Tanggal Latihan</label>
+              <input type="date" id="att-date">
+            </div>
+            <div class="field">
+              <label for="att-ku">Kelompok Usia Sesi</label>
+              <select id="att-ku" onchange="renderAttendanceChecklist()">
+                <option value="ALL">Semua KU 8–12</option>
+                <option value="KU-8 (2018)">KU-8 (2018)</option>
+                <option value="KU-9 (2017)">KU-9 (2017)</option>
+                <option value="KU-10 (2016)">KU-10 (2016)</option>
+                <option value="KU-11 (2015)">KU-11 (2015)</option>
+                <option value="KU-12 (2014)">KU-12 (2014)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="att-topic">Materi Latihan (Kurikulum Filanesia)</label>
+              <input type="text" id="att-topic" value="Passing, First Touch &amp; Small-Sided Game">
+            </div>
+          </div>
+
+          <div style="margin-top: var(--space-md);">
+            <span class="kpi-label" style="display:block; margin-bottom: var(--space-xs);">Pilih Cepat Materi Filanesia:</span>
+            <div class="chip-row">
+              <button type="button" class="preset-btn" onclick="setAttTopic(`Ball Mastery &amp; Dribbling 1v1`)">Ball Mastery &amp; Dribbling 1v1</button>
+              <button type="button" class="preset-btn" onclick="setAttTopic(`Passing, First Touch &amp; Scanning`)">Passing, First Touch &amp; Scanning</button>
+              <button type="button" class="preset-btn" onclick="setAttTopic(`Small-Sided Game 4v4 / 7v7`)">Small-Sided Game 4v4 / 7v7</button>
+              <button type="button" class="preset-btn" onclick="setAttTopic(`Koordinasi LTAD &amp; Finishing`)">Koordinasi LTAD &amp; Finishing</button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); margin: var(--space-lg) 0 var(--space-md) 0; align-items:center; justify-content:space-between;">
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+              <button type="button" class="btn btn-subtle btn-sm" onclick="markAllAttendance('Hadir')">
+                <i data-lucide="check-check" aria-hidden="true"></i>
+                Tandai Semua Hadir
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveAttendanceSession()">
+                <i data-lucide="save" aria-hidden="true"></i>
+                Simpan Daftar Hadir Sesi
+              </button>
+            </div>
+            <span class="chip" data-status="info" id="att-session-counter">0 pemain siap dicatat</span>
+          </div>
+
+          <div id="att-feedback" class="feedback-msg" role="status"></div>
+
+          <div id="att-checklist-container" style="margin-top: var(--space-md);"></div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Riwayat Sesi Latihan Tercatat</h2>
+              <p class="section-sub">Rekapitulasi sesi latihan sebelumnya yang masuk ke tabel Presensi_Latihan.</p>
+            </div>
+          </div>
+          <div id="att-history-container"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PENILAIAN T.I.P.S & MATCH -->
+      <section id="panel-penilaian" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-penilaian">
+        <div class="equal-two-col">
+
+          <!-- Panel A: Evaluasi T.I.P.S -->
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Evaluasi T.I.P.S (Rapor_Filanesia)</h2>
+                <p class="section-sub">Penilaian objektif oleh Pelatih pada empat pilar Filanesia skala 0–100 (rentang standar pembinaan: 70–100).</p>
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-bottom: var(--space-md);">
+              <div class="field">
+                <label for="eval-player">Pilih Pemain</label>
+                <select id="eval-player" onchange="onEvalPlayerSelect(this.value)"></select>
+              </div>
+              <div class="field">
+                <label for="eval-period">Periode Evaluasi</label>
+                <select id="eval-period">
+                  <option value="Semester 2 — Des 2026">Semester 2 — Des 2026</option>
+                  <option value="Evaluasi Tengah — Okt 2026">Evaluasi Tengah — Okt 2026</option>
+                  <option value="Evaluasi Awal — Jul 2026">Evaluasi Awal — Jul 2026</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="status-card" id="eval-preview-card" data-status="ok" style="margin-bottom: var(--space-md);">
+              <p class="kpi-label">Pratinjau Indeks T.I.P.S Pemain</p>
+              <div style="display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:var(--space-sm);">
+                <p class="kpi-value" id="eval-avg-preview">75,0 / 100</p>
+                <span class="chip" id="eval-avg-chip">Sesuai Standar Filanesia</span>
+              </div>
+            </div>
+
+            <!-- 4 Dual-Input Sliders -->
+            <div class="tip-row">
+              <div class="tip-slider-col">
+                <div class="tip-slider-head">
+                  <label for="slider-tech">Technique (Teknik Dasar)</label>
+                  <span class="tip-desc">Passing, kontrol, dribbling, finishing</span>
+                </div>
+                <input type="range" id="slider-tech" min="30" max="100" value="75" oninput="syncTechFromSlider(this.value)">
+              </div>
+              <div class="field">
+                <label for="num-tech">Skor T</label>
+                <input type="number" id="num-tech" min="30" max="100" value="75" oninput="syncTechFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="tip-row">
+              <div class="tip-slider-col">
+                <div class="tip-slider-head">
+                  <label for="slider-insight">Insight (Taktik &amp; Visi)</label>
+                  <span class="tip-desc">Scanning, positioning, keputusan bermain</span>
+                </div>
+                <input type="range" id="slider-insight" min="30" max="100" value="75" oninput="syncInsightFromSlider(this.value)">
+              </div>
+              <div class="field">
+                <label for="num-insight">Skor I</label>
+                <input type="number" id="num-insight" min="30" max="100" value="75" oninput="syncInsightFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="tip-row">
+              <div class="tip-slider-col">
+                <div class="tip-slider-head">
+                  <label for="slider-pers">Personality (Karakter)</label>
+                  <span class="tip-desc">Disiplin, sportivitas, kerja sama tim</span>
+                </div>
+                <input type="range" id="slider-pers" min="30" max="100" value="80" oninput="syncPersFromSlider(this.value)">
+              </div>
+              <div class="field">
+                <label for="num-pers">Skor P</label>
+                <input type="number" id="num-pers" min="30" max="100" value="80" oninput="syncPersFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="tip-row">
+              <div class="tip-slider-col">
+                <div class="tip-slider-head">
+                  <label for="slider-speed">Speed (Kecepatan &amp; LTAD)</label>
+                  <span class="tip-desc">Kelincahan, koordinasi gerak, reaksi</span>
+                </div>
+                <input type="range" id="slider-speed" min="30" max="100" value="75" oninput="syncSpeedFromSlider(this.value)">
+              </div>
+              <div class="field">
+                <label for="num-speed">Skor S</label>
+                <input type="number" id="num-speed" min="30" max="100" value="75" oninput="syncSpeedFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="field" style="margin-top: var(--space-md);">
+              <label for="eval-notes">Catatan Pelatih untuk Pemain &amp; Orang Tua</label>
+              <textarea id="eval-notes" placeholder="Tuliskan kekuatan utama dan fokus latihan berikutnya…"></textarea>
+            </div>
+
+            <div id="eval-feedback" class="feedback-msg" style="margin-top: var(--space-md);" role="status"></div>
+
+            <div style="margin-top: var(--space-md);">
+              <button type="button" class="btn btn-primary" onclick="saveTipsEvaluation()">
+                <i data-lucide="save" aria-hidden="true"></i>
+                Simpan Evaluasi T.I.P.S
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel B: Pencatatan Menit Bermain (Scouting_Match) -->
+          <div class="card">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">Menit Bermain &amp; Scouting (Scouting_Match)</h2>
+                <p class="section-sub">Catat menit bermain aktual tiap pertandingan untuk memastikan jaminan Equal Playing Time minimal 50% bagi setiap siswa.</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="match-player">Pilih Pemain</label>
+                <select id="match-player" onchange="updateMatchPreview()"></select>
+              </div>
+              <div class="field">
+                <label for="match-event">Nama Turnamen / Uji Coba</label>
+                <input type="text" id="match-event" value="Festival Grassroots Priangan Timur">
+              </div>
+              <div class="field">
+                <label for="match-opponent">Lawan Pertandingan</label>
+                <input type="text" id="match-opponent" value="SSB Taruna Garut">
+              </div>
+              <div class="field">
+                <label for="match-duration">Durasi Laga (Menit)</label>
+                <input type="number" id="match-duration" min="10" max="90" value="40" oninput="updateMatchPreview()">
+              </div>
+              <div class="field">
+                <label for="match-minutes">Menit Bermain Anak</label>
+                <input type="number" id="match-minutes" min="0" max="90" value="25" oninput="updateMatchPreview()">
+              </div>
+              <div class="field">
+                <label for="match-actions">Aksi Positif (Gol/Assist/Save)</label>
+                <input type="text" id="match-actions" value="1 Assist, 3 Intersep">
+              </div>
+              <div class="field">
+                <label for="match-card">Catatan Kartu</label>
+                <select id="match-card">
+                  <option value="Tidak Ada">Tidak Ada</option>
+                  <option value="Kartu Kuning">Kartu Kuning</option>
+                  <option value="Kartu Merah">Kartu Merah</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="status-card" id="match-preview-card" data-status="ok" style="margin-top: var(--space-md);">
+              <p class="kpi-label">Simulasi Dampak Equal Playing Time</p>
+              <p class="kpi-value" id="match-preview-pct">62,5% pada laga ini</p>
+              <p class="kpi-caption" id="match-preview-note">Proyeksi kumulatif pemain setelah laga dicatat akan dihitung otomatis.</p>
+            </div>
+
+            <div id="match-feedback" class="feedback-msg" style="margin-top: var(--space-md);" role="status"></div>
+
+            <div style="margin-top: var(--space-md);">
+              <button type="button" class="btn btn-primary" onclick="saveMatchRecord()">
+                <i data-lucide="plus-circle" aria-hidden="true"></i>
+                Simpan Catatan Pertandingan
+              </button>
+            </div>
+
+            <div style="margin-top: var(--space-lg);">
+              <h3 class="chart-title">Log Pertandingan Pemain Terpilih</h3>
+              <div id="match-player-log"></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TAB 4: RAPOR & PROFIL PEMAIN -->
+      <section id="panel-rapor" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-rapor">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Rapor Digital &amp; Profil Pemain (Player Dossier)</h2>
+              <p class="section-sub">Tampilan terpadu untuk Orang Tua Siswa, Manajer KU, dan Pemandu Bakat — memadukan data Master_Pemain, Presensi_Latihan, Rapor_Filanesia, dan Scouting_Match.</p>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="togglePlayerForm('add')">
+                <i data-lucide="user-plus" aria-hidden="true"></i>
+                Tambah Pemain Baru
+              </button>
+              <button type="button" class="btn btn-subtle btn-sm" onclick="togglePlayerForm('edit')">
+                <i data-lucide="pencil" aria-hidden="true"></i>
+                Edit Profil Pemain
+              </button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="downloadSinglePlayerDossier()">
+                <i data-lucide="file-down" aria-hidden="true"></i>
+                Unduh Rapor (.TXT)
+              </button>
+            </div>
+          </div>
+
+          <div class="field" style="max-width: 440px;">
+            <label for="dossier-player">Pilih Siswa untuk Menampilkan Rapor</label>
+            <select id="dossier-player" onchange="onDossierPlayerSelect(this.value)"></select>
+          </div>
+
+          <!-- Collapsible Form: Tambah / Edit Master_Pemain -->
+          <div id="player-form-drawer" class="collapsible-panel" aria-live="polite">
+            <div class="section-head" style="margin-bottom: var(--space-sm);">
+              <h3 class="chart-title" id="player-form-title">Daftarkan Siswa Baru ke Master_Pemain</h3>
+              <button type="button" class="btn btn-subtle btn-sm" onclick="closePlayerForm()">Tutup</button>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="pf-id">ID_Pemain (Unik)</label>
+                <input type="text" id="pf-id" placeholder="PA-U10-003">
+              </div>
+              <div class="field">
+                <label for="pf-nama">Nama Lengkap Siswa</label>
+                <input type="text" id="pf-nama" placeholder="Contoh: Rayhan Maulana">
+              </div>
+              <div class="field">
+                <label for="pf-ttl">Tempat, Tanggal Lahir (TTL)</label>
+                <input type="text" id="pf-ttl" placeholder="Garut, 10 Mei 2016">
+              </div>
+              <div class="field">
+                <label for="pf-ku">Kategori Tim (KU 8–12)</label>
+                <select id="pf-ku">
+                  <option value="KU-8 (2018)">KU-8 (2018)</option>
+                  <option value="KU-9 (2017)">KU-9 (2017)</option>
+                  <option value="KU-10 (2016)">KU-10 (2016)</option>
+                  <option value="KU-11 (2015)">KU-11 (2015)</option>
+                  <option value="KU-12 (2014)">KU-12 (2014)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="pf-pos">Posisi Utama</label>
+                <select id="pf-pos">
+                  <option value="Penyerang">Penyerang</option>
+                  <option value="Gelandang">Gelandang</option>
+                  <option value="Bek">Bek</option>
+                  <option value="Kiper">Kiper</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="pf-foot">Kaki Dominan</label>
+                <select id="pf-foot">
+                  <option value="Kanan">Kanan</option>
+                  <option value="Kiri">Kiri</option>
+                  <option value="Keduanya">Keduanya</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="pf-ortu">Kontak Orang Tua / Wali</label>
+                <input type="text" id="pf-ortu" placeholder="Bpk./Ibu … (08xx-xxxx-xxxx)">
+              </div>
+            </div>
+            <div id="pf-feedback" class="feedback-msg" style="margin-top: var(--space-md);" role="status"></div>
+            <div style="margin-top: var(--space-md);">
+              <button type="button" class="btn btn-primary" onclick="savePlayerProfile()">Simpan Data Master_Pemain</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dossier Content -->
+        <div id="dossier-content"></div>
+      </section>
+
+      <!-- TAB 5: DATABASE PLAYER DOSSIER -->
+      <section id="panel-database" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-database">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">Arsitektur Database Relasional Player Dossier (Zero-Cost IT)</h2>
+              <p class="section-sub">Seluruh data pada aplikasi ini memetakan empat tabel utama Google Sheets yang terhubung melalui kunci primer ID_Pemain dan siap diekspor ke format CSV.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="exportActiveSheetCsv()">
+              <i data-lucide="download" aria-hidden="true"></i>
+              Unduh CSV Tabel Aktif
+            </button>
+          </div>
+
+          <div class="callout" style="margin-bottom: var(--space-lg);">
+            <div>
+              <h3 class="callout-title">Alur Integrasi Zero-Cost IT Putra Asgar FC</h3>
+              <p>Input Web Interaktif (Pelatih &amp; Sekretaris) ➔ API Gratis Google Apps Script (doPost / doGet) ➔ Google Sheets (4 Tabel Relasional) ➔ Dasbor Rapor Orang Tua &amp; Scouting Liga 1.</p>
+            </div>
+            <span class="chip" data-status="ok">Relasi Kunci: ID_Pemain</span>
+          </div>
+
+          <div class="chip-row" style="margin-bottom: var(--space-md);">
+            <button type="button" class="btn btn-secondary btn-sm" id="db-btn-master" onclick="switchDbSheet('Master_Pemain')">Master_Pemain</button>
+            <button type="button" class="btn btn-subtle btn-sm" id="db-btn-rapor" onclick="switchDbSheet('Rapor_Filanesia')">Rapor_Filanesia</button>
+            <button type="button" class="btn btn-subtle btn-sm" id="db-btn-presensi" onclick="switchDbSheet('Presensi_Latihan')">Presensi_Latihan</button>
+            <button type="button" class="btn btn-subtle btn-sm" id="db-btn-scouting" onclick="switchDbSheet('Scouting_Match')">Scouting_Match</button>
+          </div>
+
+          <div id="db-sheet-meta" style="margin-bottom: var(--space-sm); color: var(--on-surface-variant); font-size: 0.9375rem;"></div>
+          <div id="db-table-container"></div>
+        </div>
+      </section>
+
+      <footer class="footer-note">
+        <span>SSB Putra Asgar FC (Pugar) • Kategori Grassroots KU 8–12 • Lapangan Korem 062/Tarumanagara, Garut</span>
+        <span>Mengacu pada Master Dokumen Pengetahuan Putra Asgar FC &amp; Kurikulum Filanesia / LTAD • Tersimpan otomatis di sesi Anda</span>
+      </footer>
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const INITIAL_STATE = {
+      activeTab: `overview`,
+      filterKu: `ALL`,
+      filterRole: `manager`,
+      filterSearch: ``,
+      selectedDossierId: `PA-U10-001`,
+      selectedEvalId: `PA-U10-001`,
+      selectedMatchPlayerId: `PA-U10-002`,
+      activeDbSheet: `Master_Pemain`,
+      players: [
+        {
+          id: `PA-U08-001`,
+          nama: `Rafka Pratama`,
+          ttl: `Garut, 12 Mar 2018`,
+          ku: `KU-8 (2018)`,
+          posisi: `Penyerang`,
+          kaki: `Kanan`,
+          ortu: `Bpk. Deni Pratama (0812-2341-8801)`
+        },
+        {
+          id: `PA-U08-002`,
+          nama: `Zidan Al-Faruq`,
+          ttl: `Garut, 28 Jul 2018`,
+          ku: `KU-8 (2018)`,
+          posisi: `Gelandang`,
+          kaki: `Kanan`,
+          ortu: `Ibu Rina Marlina (0852-2109-4412)`
+        },
+        {
+          id: `PA-U09-001`,
+          nama: `Arkhan Mahesa`,
+          ttl: `Garut, 05 Feb 2017`,
+          ku: `KU-9 (2017)`,
+          posisi: `Bek`,
+          kaki: `Kiri`,
+          ortu: `Bpk. Yogi Mahesa (0813-9402-1170)`
+        },
+        {
+          id: `PA-U09-002`,
+          nama: `Farel Nugraha`,
+          ttl: `Garut, 19 Nov 2017`,
+          ku: `KU-9 (2017)`,
+          posisi: `Kiper`,
+          kaki: `Kanan`,
+          ortu: `Ibu Wulan Sari (0821-1778-3309)`
+        },
+        {
+          id: `PA-U10-001`,
+          nama: `Daffa Ramadhan`,
+          ttl: `Garut, 03 Jun 2016`,
+          ku: `KU-10 (2016)`,
+          posisi: `Gelandang`,
+          kaki: `Keduanya`,
+          ortu: `Bpk. Hendra Wijaya (0812-2098-7745)`
+        },
+        {
+          id: `PA-U10-002`,
+          nama: `Nabil Syahputra`,
+          ttl: `Garut, 22 Sep 2016`,
+          ku: `KU-10 (2016)`,
+          posisi: `Penyerang`,
+          kaki: `Kanan`,
+          ortu: `Ibu Nia Kurnia (0853-1445-9021)`
+        },
+        {
+          id: `PA-U11-001`,
+          nama: `Galih Permana`,
+          ttl: `Garut, 11 Jan 2015`,
+          ku: `KU-11 (2015)`,
+          posisi: `Bek`,
+          kaki: `Kanan`,
+          ortu: `Bpk. Tatang Permana (0811-2234-5561)`
+        },
+        {
+          id: `PA-U11-002`,
+          nama: `Kiano Azka`,
+          ttl: `Garut, 30 Agt 2015`,
+          ku: `KU-11 (2015)`,
+          posisi: `Gelandang`,
+          kaki: `Kiri`,
+          ortu: `Ibu Dewi Lestari (0819-0881-2344)`
+        },
+        {
+          id: `PA-U12-001`,
+          nama: `Raka Alamsyah`,
+          ttl: `Garut, 09 Apr 2014`,
+          ku: `KU-12 (2014)`,
+          posisi: `Penyerang`,
+          kaki: `Kanan`,
+          ortu: `Bpk. Asep Alamsyah (0812-8876-3310)`
+        },
+        {
+          id: `PA-U12-002`,
+          nama: `Bagas Pratama`,
+          ttl: `Garut, 17 Okt 2014`,
+          ku: `KU-12 (2014)`,
+          posisi: `Bek`,
+          kaki: `Kanan`,
+          ortu: `Ibu Fitriani (0857-9901-6623)`
+        }
+      ],
+      evaluations: [
+        { idEval: `EV-001`, idPemain: `PA-U08-001`, periode: `Semester 2 — Des 2026`, t: 74, i: 70, p: 84, s: 78, catatan: `Berani melakukan dribel 1v1; terus latih kaki lemah saat menendang.` },
+        { idEval: `EV-002`, idPemain: `PA-U08-002`, periode: `Semester 2 — Des 2026`, t: 72, i: 75, p: 68, s: 71, catatan: `Pemahaman posisi bagus, perlu peningkatan konsistensi hadir latihan pagi.` },
+        { idEval: `EV-003`, idPemain: `PA-U09-001`, periode: `Semester 2 — Des 2026`, t: 76, i: 79, p: 88, s: 75, catatan: `Disiplin tinggi dan komunikatif mengawal lini belakang.` },
+        { idEval: `EV-004`, idPemain: `PA-U09-002`, periode: `Semester 2 — Des 2026`, t: 78, i: 74, p: 82, s: 73, catatan: `Refleks tangkapan baik; latih distribusi umpan bawah dari lini belakang.` },
+        { idEval: `EV-005`, idPemain: `PA-U10-001`, periode: `Semester 2 — Des 2026`, t: 85, i: 84, p: 87, s: 80, catatan: `Kontrol bola dua kaki sangat rapi dan visi umpan terobosan menonjol.` },
+        { idEval: `EV-006`, idPemain: `PA-U10-002`, periode: `Semester 2 — Des 2026`, t: 79, i: 73, p: 81, s: 83, catatan: `Akselerasi cepat saat transisi; perlu tambahan menit bermain pada laga berikutnya.` },
+        { idEval: `EV-007`, idPemain: `PA-U11-001`, periode: `Semester 2 — Des 2026`, t: 77, i: 81, p: 85, s: 76, catatan: `Pembacaan arah serangan lawan matang dan tenang saat menguasai bola.` },
+        { idEval: `EV-008`, idPemain: `PA-U11-002`, periode: `Semester 2 — Des 2026`, t: 75, i: 72, p: 62, s: 74, catatan: `Potensi teknik baik namun kehadiran di bawah 75% memengaruhi ritme tim.` },
+        { idEval: `EV-009`, idPemain: `PA-U12-001`, periode: `Semester 2 — Des 2026`, t: 87, i: 85, p: 90, s: 86, catatan: `Siap memasuki jenjang kompetisi usia remaja (U13); teladan disiplin di lapangan.` },
+        { idEval: `EV-010`, idPemain: `PA-U12-002`, periode: `Semester 2 — Des 2026`, t: 78, i: 76, p: 80, s: 72, catatan: `Duel udara solid; perlu latihan kelincahan (agility ladder) untuk kecepatan putar balik.` }
+      ],
+      attendance: [],
+      matches: [
+        { idMatch: `MT-001`, idPemain: `PA-U08-001`, turnamen: `Festival Mini Garut`, lawan: `SSB Cikajang`, durasi: 40, menit: 22, aksi: `1 Gol`, kartu: `Tidak Ada` },
+        { idMatch: `MT-002`, idPemain: `PA-U08-001`, turnamen: `Uji Coba Korem 062`, lawan: `SSB Pamong Praja`, durasi: 40, menit: 24, aksi: `1 Assist`, kartu: `Tidak Ada` },
+        { idMatch: `MT-003`, idPemain: `PA-U08-001`, turnamen: `Piala Grassroots Pugar`, lawan: `SSB Tarogong`, durasi: 40, menit: 20, aksi: `2 Tembakan Tepat`, kartu: `Tidak Ada` },
+
+        { idMatch: `MT-004`, idPemain: `PA-U08-002`, turnamen: `Festival Mini Garut`, lawan: `SSB Cikajang`, durasi: 40, menit: 18, aksi: `3 Umpan Kunci`, kartu: `Tidak Ada` },
+        { idMatch: `MT-005`, idPemain: `PA-U08-002`, turnamen: `Uji Coba Korem 062`, lawan: `SSB Pamong Praja`, durasi: 40, menit: 17, aksi: `2 Rebut Bola`, kartu: `Tidak Ada` },
+        { idMatch: `MT-006`, idPemain: `PA-U08-002`, turnamen: `Piala Grassroots Pugar`, lawan: `SSB Tarogong`, durasi: 40, menit: 20, aksi: `1 Assist`, kartu: `Tidak Ada` },
+
+        { idMatch: `MT-007`, idPemain: `PA-U09-001`, turnamen: `Trofeo Priangan KU-9`, lawan: `SSB Wanaraja`, durasi: 40, menit: 30, aksi: `5 Sapuan Bersih`, kartu: `Tidak Ada` },
+        { idMatch: `MT-008`, idPemain: `PA-U09-001`, turnamen: `Trofeo Priangan KU-9`, lawan: `SSB Bayongbong`, durasi: 40, menit: 30, aksi: `4 Intersep`, kartu: `Tidak Ada` },
+        { idMatch: `MT-009`, idPemain: `PA-U09-001`, turnamen: `Uji Coba Korem 062`, lawan: `SSB Taruna Garut`, durasi: 40, menit: 30, aksi: `Clean Sheet`, kartu: `Tidak Ada` },
+
+        { idMatch: `MT-010`, idPemain: `PA-U09-002`, turnamen: `Trofeo Priangan KU-9`, lawan: `SSB Wanaraja`, durasi: 40, menit: 24, aksi: `4 Penyelamatan`, kartu: `Tidak Ada` },
+        { idMatch: `MT-011`, idPemain: `PA-U09-002`, turnamen: `Trofeo Priangan KU-9`, lawan: `SSB Bayongbong`, durasi: 40, menit: 22, aksi: `3 Penyelamatan`, kartu: `Tidak Ada` },
+        { idMatch: `MT-012`, idPemain: `PA-U09-002`, turnamen: `Uji Coba Korem 062`, lawan: `SSB Taruna Garut`, durasi: 40, menit: 24, aksi: `1 Tepis Penalti`, kartu: `Tidak Ada` },
+
+        { idMatch: `MT-013`, idPemain: `PA-U10-001`, turnamen: `Liga Anak Garut KU-10`, lawan: `SSB Leles`, durasi: 40, menit: 28, aksi: `1 Gol, 2 Assist`, kartu: `Tidak Ada` },
+        { idMatch: `MT-014`, idPemain: `PA-U10-001`, turnamen: `Liga Anak Garut KU-10`, lawan: `SSB Samarang`, durasi: 40, menit: 26, aksi: `1 Assist`, kartu: `Tidak Ada` },
+        { idMatch: `MT-015`, idPemain: `PA-U10-001`, turnamen: `Liga Anak Garut KU-10`, lawan: `SSB Limbangan`, durasi: 40, menit: 28, aksi: `4 Umpan Kunci`, kartu: `Tidak Ada` },
+        { idMatch: `MT-016`, idPemain: `PA-U10-001`, turnamen: `Festival Ciateul KU-10`, lawan: `SSB Tasikmalaya`, durasi: 40, menit: 28, aksi: `1 Gol`, kartu: `Tidak Ada` },
+
+        { idMatch: `MT-017`, idPemain: `PA-U10-002`, turnamen: `Liga Anak Garut KU-10`, lawan: `SSB Leles`, durasi: 40, menit: 16, aksi: `1 Gol`, kartu: `Tidak Ada` },
+        { idMatch: `MT-018`, idPemain: `PA-U10-002`, turnamen: `Liga Anak Garut KU-10`, lawan: `SSB Samarang`, durasi: 40, menit: 18, aksi: `2 Tembakan Tepat`, kartu: `Tidak Ada` },
+        { idMatch: `MT-019`, idPemain: `PA-U10-002`, turnamen: `Liga Anak Garut KU-10`, lawan: `SSB Limbangan`, durasi: 40, menit: 16, aksi: `1 Assist`, kartu: `Tidak Ada` },
+        { idMatch: `MT-020`, idPemain: `PA-U10-002`, turnamen: `Festival Ciateul KU-10`, lawan: `SSB Tasikmalaya`, durasi: 40, menit: 18, aksi: `3 Dribel Sukses`, kartu: `Tidak Ada` },
+
+        { idMatch: `MT-021`, idPemain: `PA-U11-001`, turnamen: `GEAS Regional Priangan`, lawan: `SSB Ciamis`, durasi: 50, menit: 32, aksi: `6 Intersep`, kartu: `Tidak Ada` },
+        { idMatch: `MT-022`, idPemain: `PA-U11-001`, turnamen: `GEAS Regional Priangan`, lawan: `SSB Sumedang`, durasi: 50, menit: 31, aksi: `4 Blok Tembakan`, kartu: `Tidak Ada` },
+        { idMatch: `MT-023`, idPemain: `PA-U11-001`, turnamen: `Uji Coba Korem 062`, lawan: `SSB Pamong Praja`, durasi: 50, menit: 32, aksi: `1 Assist`, kartu: `Tidak Ada` },
+        { idMatch: `MT-024`, idPemain: `PA-U11-001`, turnamen: `Piala Wakil Bupati`, lawan: `SSB Jayaraga`, durasi: 50, menit: 30, aksi: `Clean Sheet`, kartu: `Tidak Ada` },
+
+        { idMatch: `MT-025`, idPemain: `PA-U11-002`, turnamen: `GEAS Regional Priangan`, lawan: `SSB Ciamis`, durasi: 50, menit: 20, aksi: `2 Umpan Kunci`, kartu: `Tidak Ada` },
+        { idMatch: `MT-026`, idPemain: `PA-U11-002`, turnamen: `GEAS Regional Priangan`, lawan: `SSB Sumedang`, durasi: 50, menit: 18, aksi: `1 Rebut Bola`, kartu: `Kartu Kuning` },
+        { idMatch: `MT-027`, idPemain: `PA-U11-002`, turnamen: `Uji Coba Korem 062`, lawan: `SSB Pamong Praja`, durasi: 50, menit: 22, aksi: `1 Assist`, kartu: `Tidak Ada` },
+        { idMatch: `MT-028`, idPemain: `PA-U11-002`, turnamen: `Piala Wakil Bupati`, lawan: `SSB Jayaraga`, durasi: 50, menit: 20, aksi: `2 Dribel Sukses`, kartu: `Tidak Ada` },
+
+        { idMatch: `MT-029`, idPemain: `PA-U12-001`, turnamen: `Liga Sentra KU-12`, lawan: `SSB Bandung Utara`, durasi: 50, menit: 40, aksi: `2 Gol`, kartu: `Tidak Ada` },
+        { idMatch: `MT-030`, idPemain: `PA-U12-001`, turnamen: `Liga Sentra KU-12`, lawan: `SSB Cimahi`, durasi: 50, menit: 38, aksi: `1 Gol, 1 Assist`, kartu: `Tidak Ada` },
+        { idMatch: `MT-031`, idPemain: `PA-U12-001`, turnamen: `Liga Sentra KU-12`, lawan: `SSB Tasik Putera`, durasi: 50, menit: 39, aksi: `1 Gol`, kartu: `Tidak Ada` },
+        { idMatch: `MT-032`, idPemain: `PA-U12-001`, turnamen: `Uji Coba Korem 062`, lawan: `SSB Persib Junior`, durasi: 50, menit: 38, aksi: `1 Assist`, kartu: `Tidak Ada` },
+
+        { idMatch: `MT-033`, idPemain: `PA-U12-002`, turnamen: `Liga Sentra KU-12`, lawan: `SSB Bandung Utara`, durasi: 50, menit: 26, aksi: `4 Sapuan`, kartu: `Tidak Ada` },
+        { idMatch: `MT-034`, idPemain: `PA-U12-002`, turnamen: `Liga Sentra KU-12`, lawan: `SSB Cimahi`, durasi: 50, menit: 25, aksi: `3 Intersep`, kartu: `Tidak Ada` },
+        { idMatch: `MT-035`, idPemain: `PA-U12-002`, turnamen: `Liga Sentra KU-12`, lawan: `SSB Tasik Putera`, durasi: 50, menit: 28, aksi: `5 Duel Udara`, kartu: `Tidak Ada` },
+        { idMatch: `MT-036`, idPemain: `PA-U12-002`, turnamen: `Uji Coba Korem 062`, lawan: `SSB Persib Junior`, durasi: 50, menit: 26, aksi: `2 Blok`, kartu: `Tidak Ada` }
+      ]
+    };
+
+    // Build deterministic 8-session initial attendance log cleanly
+    function buildSeedAttendance() {
+      const sessions = [
+        { tanggal: `2026-11-11`, materi: `Ball Mastery & Dribbling 1v1` },
+        { tanggal: `2026-11-14`, materi: `Passing, First Touch & Scanning` },
+        { tanggal: `2026-11-18`, materi: `Small-Sided Game 4v4 / 7v7` },
+        { tanggal: `2026-11-21`, materi: `Koordinasi LTAD & Finishing` },
+        { tanggal: `2026-11-25`, materi: `Transisi Menyerang ke Bertahan` },
+        { tanggal: `2026-11-28`, materi: `Penguasaan Ruang & Umpan Terobosan` },
+        { tanggal: `2026-12-02`, materi: `Finishing & Duet Penyerangan` },
+        { tanggal: `2026-12-05`, materi: `Evaluasi Taktik & Game Internal` }
+      ];
+      const patterns = {
+        'PA-U08-001': [`Hadir`, `Hadir`, `Hadir`, `Izin`, `Hadir`, `Hadir`, `Hadir`, `Hadir`],
+        'PA-U08-002': [`Hadir`, `Alpa`, `Hadir`, `Sakit`, `Hadir`, `Alpa`, `Hadir`, `Hadir`],
+        'PA-U09-001': [`Hadir`, `Hadir`, `Hadir`, `Hadir`, `Hadir`, `Hadir`, `Hadir`, `Hadir`],
+        'PA-U09-002': [`Hadir`, `Izin`, `Hadir`, `Hadir`, `Izin`, `Hadir`, `Hadir`, `Hadir`],
+        'PA-U10-001': [`Hadir`, `Hadir`, `Hadir`, `Hadir`, `Hadir`, `Hadir`, `Hadir`, `Hadir`],
+        'PA-U10-002': [`Hadir`, `Hadir`, `Izin`, `Hadir`, `Hadir`, `Hadir`, `Hadir`, `Hadir`],
+        'PA-U11-001': [`Hadir`, `Hadir`, `Hadir`, `Hadir`, `Sakit`, `Hadir`, `Hadir`, `Hadir`],
+        'PA-U11-002': [`Alpa`, `Hadir`, `Sakit`, `Hadir`, `Alpa`, `Hadir`, `Alpa`, `Hadir`],
+        'PA-U12-001': [`Hadir`, `Hadir`, `Hadir`, `Hadir`, `Hadir`, `Hadir`, `Hadir`, `Hadir`],
+        'PA-U12-002': [`Hadir`, `Sakit`, `Hadir`, `Hadir`, `Sakit`, `Hadir`, `Hadir`, `Hadir`]
+      };
+      const rows = [];
+      let idx = 1;
+      for (const p of INITIAL_STATE.players) {
+        const list = patterns[p.id] || [];
+        for (let s = 0; s < sessions.length; s++) {
+          rows.push({
+            idPresensi: `PR-${String(idx).padStart(3, `0`)}`,
+            idPemain: p.id,
+            tanggal: sessions[s].tanggal,
+            materi: sessions[s].materi,
+            status: list[s] || `Hadir`
+          });
+          idx++;
+        }
+      }
+      return rows;
+    }
+    INITIAL_STATE.attendance = buildSeedAttendance();
+
+    let appState = JSON.parse(JSON.stringify(INITIAL_STATE));
+    let draftAttendance = {};
+    let playerFormMode = `add`;
+    let complianceChartInstance = null;
+    let squadTipsChartInstance = null;
+    let dossierTipsChartInstance = null;
+
+    function getCssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function formatPct(num) {
+      return `${num.toFixed(1).replace(`.`, `,`)}%`;
+    }
+
+    function formatScore(num) {
+      return num.toFixed(1).replace(`.`, `,`);
+    }
+
+    // Domain Computations
+    function getPlayerAttendanceStats(playerId) {
+      const logs = appState.attendance.filter(r => r.idPemain === playerId);
+      const total = logs.length;
+      const hadir = logs.filter(r => r.status === `Hadir`).length;
+      const sakit = logs.filter(r => r.status === `Sakit`).length;
+      const izin = logs.filter(r => r.status === `Izin`).length;
+      const alpa = logs.filter(r => r.status === `Alpa`).length;
+      const pct = total > 0 ? (hadir / total) * 100 : 0;
+      let status = `ok`;
+      let label = `Memenuhi (≥75%)`;
+      if (total === 0) {
+        status = `info`;
+        label = `Belum Ada Sesi`;
+      } else if (pct < 60) {
+        status = `alert`;
+        label = `Di Bawah Syarat (<60%)`;
+      } else if (pct < 75) {
+        status = `warn`;
+        label = `Perlu Perhatian (<75%)`;
+      }
+      return { total, hadir, sakit, izin, alpa, pct, status, label, logs };
+    }
+
+    function getPlayerMatchStats(playerId) {
+      const logs = appState.matches.filter(m => m.idPemain === playerId);
+      const totalDurasi = logs.reduce((acc, m) => acc + Number(m.durasi || 0), 0);
+      const totalMenit = logs.reduce((acc, m) => acc + Number(m.menit || 0), 0);
+      const pct = totalDurasi > 0 ? (totalMenit / totalDurasi) * 100 : 0;
+      let status = `ok`;
+      let label = `Terjamin (≥50%)`;
+      let deficitNextMatch = 0;
+      if (totalDurasi === 0) {
+        status = `info`;
+        label = `Belum Ada Laga`;
+      } else if (pct < 50) {
+        status = `alert`;
+        label = `Kurang Menit (<50%)`;
+        // Minutes needed in a standard 40-min next match to bring cumulative avg to 50%
+        const nextDur = 40;
+        const neededTotal = 0.5 * (totalDurasi + nextDur);
+        deficitNextMatch = Math.max(0, Math.ceil(neededTotal - totalMenit));
+      }
+      return { totalDurasi, totalMenit, pct, status, label, deficitNextMatch, logs };
+    }
+
+    function getPlayerLatestTips(playerId) {
+      const list = appState.evaluations.filter(e => e.idPemain === playerId);
+      if (list.length === 0) {
+        return { t: 0, i: 0, p: 0, s: 0, avg: 0, periode: `Belum Dinilai`, catatan: `Belum ada catatan evaluasi.`, status: `info`, label: `Belum Dinilai`, hasData: false };
+      }
+      const latest = list[list.length - 1];
+      const avg = (Number(latest.t) + Number(latest.i) + Number(latest.p) + Number(latest.s)) / 4;
+      let status = `ok`;
+      let label = `Sesuai Standar Filanesia`;
+      if (avg >= 86) {
+        label = `Menonjol / Progresi`;
+      } else if (avg < 70) {
+        status = `warn`;
+        label = `Perlu Pendampingan`;
+      }
+      return { ...latest, avg, status, label, hasData: true };
+    }
+
+    function getFilteredPlayers() {
+      const q = (appState.filterSearch || ``).trim().toLowerCase();
+      return appState.players.filter(p => {
+        const matchKu = appState.filterKu === `ALL` || p.ku === appState.filterKu;
+        const matchSearch = !q || p.nama.toLowerCase().includes(q) || p.id.toLowerCase().includes(q);
+        return matchKu && matchSearch;
+      });
+    }
+
+    // State Persistence
+    async function saveAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        console.warn(`Gagal menyimpan state:`, err);
+      }
+    }
+
+    // UI Renderers
+    function renderRoleCallout() {
+      const titleEl = document.getElementById(`role-callout-title`);
+      const bodyEl = document.getElementById(`role-callout-body`);
+      const badgeEl = document.getElementById(`role-badge-text`);
+      if (!titleEl || !bodyEl || !badgeEl) return;
+
+      const map = {
+        manager: {
+          badge: `Peran: Manajer KU 8–12`,
+          title: `Fokus Manajer KU 8–12: Audit Kepatuhan 75% Presensi &amp; 50% Equal Playing Time`,
+          body: `Pantau keseimbangan jam bermain seluruh siswa grassroots agar tidak ada pemain yang tertinggal di bawah 50%, sekaligus memastikan disiplin presensi latihan minimal 75%.`
+        },
+        coach: {
+          badge: `Peran: Pelatih Lapangan`,
+          title: `Fokus Pelatih: Penilaian Objektif T.I.P.S &amp; Pengaturan Rotasi Menit Bermain`,
+          body: `Perbarui skor Technique, Insight, Personality, dan Speed secara berkala serta pastikan pemain dengan menit bermain di bawah 50% mendapat porsi laga berikutnya.`
+        },
+        secretary: {
+          badge: `Peran: Sekretaris KU`,
+          title: `Fokus Sekretaris KU: Pencatatan Daftar Hadir Sesi &amp; Pembaruan Master_Pemain`,
+          body: `Catat status Hadir, Sakit, Izin, atau Alpa setiap selesai latihan di Lapangan Korem 062 dan kelola pendaftaran siswa baru serta ekspor CSV Google Sheets.`
+        },
+        parent: {
+          badge: `Peran: Orang Tua Siswa`,
+          title: `Fokus Orang Tua: Memantau Perkembangan Anak melalui Rapor Filanesia (Player Dossier)`,
+          body: `Lihat capaian T.I.P.S, persentase kehadiran latihan terhadap syarat 75%, jaminan menit bermain 50%, serta catatan langsung dari pelatih SSB Putra Asgar.`
+        }
+      };
+      const cfg = map[appState.filterRole] || map.manager;
+      titleEl.innerHTML = cfg.title;
+      bodyEl.textContent = cfg.body;
+      badgeEl.textContent = cfg.badge;
+    }
+
+    function renderKpis() {
+      const players = getFilteredPlayers();
+      const elValPlayers = document.getElementById(`kpi-val-players`);
+      const elCapPlayers = document.getElementById(`kpi-cap-players`);
+      const elCardAtt = document.getElementById(`kpi-card-att`);
+      const elValAtt = document.getElementById(`kpi-val-att`);
+      const elCapAtt = document.getElementById(`kpi-cap-att`);
+      const elCardEpt = document.getElementById(`kpi-card-ept`);
+      const elValEpt = document.getElementById(`kpi-val-ept`);
+      const elCapEpt = document.getElementById(`kpi-cap-ept`);
+      const elCardTips = document.getElementById(`kpi-card-tips`);
+      const elValTips = document.getElementById(`kpi-val-tips`);
+      const elCapTips = document.getElementById(`kpi-cap-tips`);
+
+      if (!elValPlayers || !elValAtt || !elValEpt || !elValTips) return;
+
+      elValPlayers.textContent = `${players.length} Siswa`;
+      if (elCapPlayers) {
+        elCapPlayers.textContent = appState.filterKu === `ALL` ? `Total terdaftar di Master_Pemain KU 8–12` : `Terdaftar di kategori ${appState.filterKu}`;
+      }
+
+      if (players.length === 0) {
+        elValAtt.textContent = `—`;
+        elValEpt.textContent = `—`;
+        elValTips.textContent = `—`;
+        return;
+      }
+
+      let attPass = 0;
+      let attSum = 0;
+      let eptPass = 0;
+      let eptSum = 0;
+      let eptCount = 0;
+      let tipsSum = 0;
+      let tipsCount = 0;
+
+      for (const p of players) {
+        const a = getPlayerAttendanceStats(p.id);
+        attSum += a.pct;
+        if (a.pct >= 75) attPass++;
+
+        const m = getPlayerMatchStats(p.id);
+        if (m.totalDurasi > 0) {
+          eptSum += m.pct;
+          eptCount++;
+          if (m.pct >= 50) eptPass++;
+        }
+
+        const t = getPlayerLatestTips(p.id);
+        if (t.hasData) {
+          tipsSum += t.avg;
+          tipsCount++;
+        }
+      }
+
+      const avgAtt = attSum / players.length;
+      elValAtt.textContent = `${attPass}/${players.length} Memenuhi`;
+      if (elCardAtt && elCapAtt) {
+        const allOk = attPass === players.length;
+        elCardAtt.setAttribute(`data-status`, allOk ? `ok` : `warn`);
+        elCapAtt.setAttribute(`data-status`, allOk ? `ok` : `warn`);
+        elCapAtt.textContent = `Rata-rata presensi skuad ${formatPct(avgAtt)} (syarat ≥75%)`;
+      }
+
+      const avgEpt = eptCount > 0 ? eptSum / eptCount : 0;
+      elValEpt.textContent = `${eptPass}/${eptCount || players.length} Terjamin`;
+      if (elCardEpt && elCapEpt) {
+        const allEptOk = eptCount > 0 && eptPass === eptCount;
+        elCardEpt.setAttribute(`data-status`, allEptOk ? `ok` : `alert`);
+        elCapEpt.setAttribute(`data-status`, allEptOk ? `ok` : `alert`);
+        elCapEpt.textContent = eptCount > 0
+          ? `Rata-rata menit bermain ${formatPct(avgEpt)} (jaminan ≥50%)`
+          : `Belum ada catatan pertandingan`;
+      }
+
+      const avgTips = tipsCount > 0 ? tipsSum / tipsCount : 0;
+      elValTips.textContent = tipsCount > 0 ? `${formatScore(avgTips)} / 100` : `—`;
+      if (elCardTips && elCapTips) {
+        const tipsOk = avgTips >= 70;
+        elCardTips.setAttribute(`data-status`, tipsOk ? `ok` : `warn`);
+        elCapTips.setAttribute(`data-status`, tipsOk ? `ok` : `warn`);
+        elCapTips.textContent = `Standar pembinaan Filanesia: 70–100`;
+      }
+    }
+
+    function renderOverview() {
+      const players = getFilteredPlayers();
+      const container = document.getElementById(`overview-table-container`);
+      if (!container) return;
+
+      if (players.length === 0) {
+        container.innerHTML = `<div class="empty-state"><p>Tidak ada siswa yang cocok dengan filter saat ini. Ubah filter Kelompok Usia atau kata kunci pencarian.</p></div>`;
+        renderOverviewCharts([]);
+        return;
+      }
+
+      let rowsHtml = ``;
+      for (const p of players) {
+        const att = getPlayerAttendanceStats(p.id);
+        const ept = getPlayerMatchStats(p.id);
+        const tips = getPlayerLatestTips(p.id);
+        const eptHint = ept.deficitNextMatch > 0
+          ? `<div style="font-size:0.78rem; color:var(--error); margin-top:var(--space-xs);">Butuh +${ept.deficitNextMatch} mnt di laga berikut</div>`
+          : ``;
+
+        rowsHtml += `
+          <tr>
+            <td>
+              <div style="font-weight:700;">${escapeHtml(p.nama)}</div>
+              <div style="font-size:0.8125rem; color:var(--on-surface-variant);">${escapeHtml(p.id)}</div>
+            </td>
+            <td>
+              <div>${escapeHtml(p.ku)}</div>
+              <div style="font-size:0.8125rem; color:var(--on-surface-variant);">${escapeHtml(p.posisi)}</div>
+            </td>
+            <td>
+              <div style="display:flex; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-xs);">
+                <span style="font-weight:700;">${formatPct(att.pct)}</span>
+                <span class="chip" data-status="${att.status}">${escapeHtml(att.label)}</span>
+              </div>
+              <div class="range-meter" aria-hidden="true">
+                <div class="range-band-bg" style="left:75%; width:25%;"></div>
+                <div class="range-fill" data-status="${att.status}" style="width:${Math.min(100, att.pct)}%;"></div>
+              </div>
+            </td>
+            <td>
+              <div style="display:flex; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-xs);">
+                <span style="font-weight:700;">${ept.totalDurasi > 0 ? formatPct(ept.pct) : `—`}</span>
+                <span class="chip" data-status="${ept.status}">${escapeHtml(ept.label)}</span>
+              </div>
+              <div class="range-meter" aria-hidden="true">
+                <div class="range-band-bg" style="left:50%; width:50%;"></div>
+                <div class="range-fill" data-status="${ept.status}" style="width:${Math.min(100, ept.pct)}%;"></div>
+              </div>
+              ${eptHint}
+            </td>
+            <td>
+              <div style="font-weight:700;">${tips.hasData ? formatScore(tips.avg) : `—`}</div>
+              <div style="font-size:0.8125rem; color:var(--on-surface-variant);">T:${tips.t} I:${tips.i} P:${tips.p} S:${tips.s}</div>
+            </td>
+            <td>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="openPlayerDossier('${escapeHtml(p.id)}')">
+                Buka Rapor
+              </button>
+            </td>
+          </tr>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>ID &amp; Nama Pemain</th>
+                <th>Kelompok Usia</th>
+                <th>Presensi Latihan (Min. 75%)</th>
+                <th>Equal Playing Time (Min. 50%)</th>
+                <th>Indeks T.I.P.S</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+
+      renderOverviewCharts(players);
+    }
+
+    function renderOverviewCharts(players) {
+      const ctxComp = document.getElementById(`chart-compliance`);
+      const ctxTips = document.getElementById(`chart-squad-tips`);
+      if (!ctxComp || !ctxTips || typeof Chart === `undefined`) return;
+
+      const cTeal = getCssVar(`--data-1`);
+      const cGreen = getCssVar(`--data-2`);
+      const cAmber = getCssVar(`--data-3`);
+      const cIndigo = getCssVar(`--data-4`);
+      const cErr = getCssVar(`--error`);
+      const cGrid = getCssVar(`--outline-variant`);
+      const cText = getCssVar(`--on-surface-variant`);
+
+      if (complianceChartInstance) complianceChartInstance.destroy();
+      if (squadTipsChartInstance) squadTipsChartInstance.destroy();
+
+      const labels = players.map(p => p.nama.split(` `)[0]);
+      const attData = players.map(p => Number(getPlayerAttendanceStats(p.id).pct.toFixed(1)));
+      const eptData = players.map(p => Number(getPlayerMatchStats(p.id).pct.toFixed(1)));
+
+      complianceChartInstance = new Chart(ctxComp, {
+        type: `bar`,
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: `Presensi Latihan (%)`,
+              data: attData,
+              backgroundColor: attData.map(v => v >= 75 ? cGreen : cAmber),
+              borderRadius: 4
+            },
+            {
+              label: `Equal Playing Time (%)`,
+              data: eptData,
+              backgroundColor: eptData.map(v => v >= 50 ? cTeal : cErr),
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              grid: { color: cGrid },
+              ticks: { color: cText, callback: val => `${val}%` }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: cText }
+            }
+          },
+          plugins: {
+            legend: { position: `bottom`, labels: { color: cText } }
+          }
+        }
+      });
+
+      // Squad T.I.P.S average bar with reference
+      let sumT = 0, sumI = 0, sumP = 0, sumS = 0, cnt = 0;
+      for (const p of players) {
+        const tp = getPlayerLatestTips(p.id);
+        if (tp.hasData) {
+          sumT += Number(tp.t);
+          sumI += Number(tp.i);
+          sumP += Number(tp.p);
+          sumS += Number(tp.s);
+          cnt++;
+        }
+      }
+      const avgArr = cnt > 0
+        ? [Number((sumT / cnt).toFixed(1)), Number((sumI / cnt).toFixed(1)), Number((sumP / cnt).toFixed(1)), Number((sumS / cnt).toFixed(1))]
+        : [0, 0, 0, 0];
+
+      squadTipsChartInstance = new Chart(ctxTips, {
+        type: `bar`,
+        data: {
+          labels: [`Technique`, `Insight`, `Personality`, `Speed`],
+          datasets: [
+            {
+              label: `Rata-rata Skuad`,
+              data: avgArr,
+              backgroundColor: [cTeal, cIndigo, cGreen, cAmber],
+              borderRadius: 4
+            },
+            {
+              label: `Target Minimal Filanesia (70)`,
+              data: [70, 70, 70, 70],
+              type: `line`,
+              borderColor: cGreen,
+              borderDash: [6, 4],
+              borderWidth: 2,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              grid: { color: cGrid },
+              ticks: { color: cText }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: cText }
+            }
+          },
+          plugins: {
+            legend: { position: `bottom`, labels: { color: cText } }
+          }
+        }
+      });
+    }
+
+    // TAB 2: PRESENSI
+    function renderAttendanceChecklist() {
+      const kuEl = document.getElementById(`att-ku`);
+      const container = document.getElementById(`att-checklist-container`);
+      const counter = document.getElementById(`att-session-counter`);
+      if (!kuEl || !container || !counter) return;
+
+      const selectedKu = kuEl.value;
+      const list = appState.players.filter(p => selectedKu === `ALL` || p.ku === selectedKu);
+      counter.textContent = `${list.length} pemain siap dicatat`;
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="empty-state"><p>Belum ada siswa pada kategori ${escapeHtml(selectedKu)}.</p></div>`;
+        return;
+      }
+
+      let rows = ``;
+      for (const p of list) {
+        if (!draftAttendance[p.id]) draftAttendance[p.id] = `Hadir`;
+        const cur = draftAttendance[p.id];
+        const stats = getPlayerAttendanceStats(p.id);
+
+        const statuses = [`Hadir`, `Sakit`, `Izin`, `Alpa`];
+        let pillsHtml = `<div class="att-group">`;
+        for (const st of statuses) {
+          const pressed = cur === st ? `true` : `false`;
+          pillsHtml += `<button type="button" class="att-pill" data-val="${st}" aria-pressed="${pressed}" onclick="setDraftAtt('${escapeHtml(p.id)}', '${st}')">${st}</button>`;
+        }
+        pillsHtml += `</div>`;
+
+        rows += `
+          <tr>
+            <td>
+              <div style="font-weight:700;">${escapeHtml(p.nama)}</div>
+              <div style="font-size:0.8125rem; color:var(--on-surface-variant);">${escapeHtml(p.id)} • ${escapeHtml(p.ku)}</div>
+            </td>
+            <td>
+              <span style="font-weight:700;">${stats.hadir}/${stats.total}</span> (${formatPct(stats.pct)})
+              <div style="margin-top:var(--space-xs);"><span class="chip" data-status="${stats.status}">${escapeHtml(stats.label)}</span></div>
+            </td>
+            <td>${pillsHtml}</td>
+          </tr>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Siswa</th>
+                <th>Rekap Kehadiran Saat Ini</th>
+                <th>Status Sesi Latihan Baru</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function setDraftAtt(playerId, val) {
+      draftAttendance[playerId] = val;
+      renderAttendanceChecklist();
+    }
+
+    function markAllAttendance(val) {
+      const kuEl = document.getElementById(`att-ku`);
+      const selectedKu = kuEl ? kuEl.value : `ALL`;
+      const list = appState.players.filter(p => selectedKu === `ALL` || p.ku === selectedKu);
+      for (const p of list) {
+        draftAttendance[p.id] = val;
+      }
+      renderAttendanceChecklist();
+    }
+
+    function setAttTopic(topic) {
+      const el = document.getElementById(`att-topic`);
+      if (el) el.value = topic;
+    }
+
+    async function saveAttendanceSession() {
+      const dateEl = document.getElementById(`att-date`);
+      const kuEl = document.getElementById(`att-ku`);
+      const topicEl = document.getElementById(`att-topic`);
+      const fb = document.getElementById(`att-feedback`);
+      if (!dateEl || !kuEl || !topicEl || !fb) return;
+
+      const tanggal = dateEl.value;
+      const materi = topicEl.value.trim();
+      const selectedKu = kuEl.value;
+
+      if (!tanggal || !materi) {
+        fb.className = `feedback-msg show`;
+        fb.setAttribute(`data-type`, `alert`);
+        fb.textContent = `Tanggal latihan dan materi Kurikulum Filanesia wajib diisi sebelum menyimpan.`;
+        return;
+      }
+
+      const list = appState.players.filter(p => selectedKu === `ALL` || p.ku === selectedKu);
+      if (list.length === 0) {
+        fb.className = `feedback-msg show`;
+        fb.setAttribute(`data-type`, `alert`);
+        fb.textContent = `Tidak ada pemain pada kategori yang dipilih.`;
+        return;
+      }
+
+      let nextNum = appState.attendance.length + 1;
+      for (const p of list) {
+        const st = draftAttendance[p.id] || `Hadir`;
+        appState.attendance.push({
+          idPresensi: `PR-${String(nextNum).padStart(3, `0`)}`,
+          idPemain: p.id,
+          tanggal: tanggal,
+          materi: materi,
+          status: st
+        });
+        nextNum++;
+      }
+
+      await saveAppState();
+      renderAll();
+      fb.className = `feedback-msg show`;
+      fb.setAttribute(`data-type`, `ok`);
+      fb.textContent = `Berhasil menyimpan presensi ${list.length} siswa untuk sesi ${tanggal} (${materi}). Persentase kepatuhan 75% telah diperbarui.`;
+    }
+
+    function renderAttendanceHistory() {
+      const container = document.getElementById(`att-history-container`);
+      if (!container) return;
+
+      const groups = {};
+      for (const row of appState.attendance) {
+        const key = `${row.tanggal}__${row.materi}`;
+        if (!groups[key]) {
+          groups[key] = { tanggal: row.tanggal, materi: row.materi, Hadir: 0, Sakit: 0, Izin: 0, Alpa: 0, total: 0 };
+        }
+        groups[key][row.status] = (groups[key][row.status] || 0) + 1;
+        groups[key].total++;
+      }
+
+      const keys = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+      if (keys.length === 0) {
+        container.innerHTML = `<div class="empty-state"><p>Belum ada sesi latihan yang tercatat.</p></div>`;
+        return;
+      }
+
+      let rowsHtml = ``;
+      for (const k of keys.slice(0, 12)) {
+        const g = groups[k];
+        rowsHtml += `
+          <tr>
+            <td style="font-weight:700; white-space:nowrap;">${escapeHtml(g.tanggal)}</td>
+            <td>${escapeHtml(g.materi)}</td>
+            <td><span class="chip" data-status="ok">${g.Hadir} Hadir</span></td>
+            <td>${g.Sakit}</td>
+            <td>${g.Izin}</td>
+            <td>${g.Alpa > 0 ? `<span class="chip" data-status="alert">${g.Alpa} Alpa</span>` : `0`}</td>
+            <td>${g.total} Siswa</td>
+          </tr>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Materi Latihan</th>
+                <th>Hadir</th>
+                <th>Sakit</th>
+                <th>Izin</th>
+                <th>Alpa</th>
+                <th>Total Dicatat</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // TAB 3: T.I.P.S & MATCH
+    function populatePlayerSelectors() {
+      const evalSel = document.getElementById(`eval-player`);
+      const matchSel = document.getElementById(`match-player`);
+      const dossierSel = document.getElementById(`dossier-player`);
+      const filtered = getFilteredPlayers();
+      const list = filtered.length > 0 ? filtered : appState.players;
+
+      const buildOptions = (sel, selectedVal) => {
+        if (!sel) return;
+        sel.innerHTML = list.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nama)} — ${escapeHtml(p.ku)} (${escapeHtml(p.id)})</option>`).join(``);
+        if (list.some(p => p.id === selectedVal)) {
+          sel.value = selectedVal;
+        } else if (list.length > 0) {
+          sel.value = list[0].id;
+        }
+      };
+
+      buildOptions(evalSel, appState.selectedEvalId);
+      buildOptions(matchSel, appState.selectedMatchPlayerId);
+      buildOptions(dossierSel, appState.selectedDossierId);
+
+      if (evalSel) appState.selectedEvalId = evalSel.value;
+      if (matchSel) appState.selectedMatchPlayerId = matchSel.value;
+      if (dossierSel) appState.selectedDossierId = dossierSel.value;
+    }
+
+    function onEvalPlayerSelect(playerId) {
+      appState.selectedEvalId = playerId;
+      loadTipsIntoForm(playerId);
+      saveAppState();
+    }
+
+    function loadTipsIntoForm(playerId) {
+      const tips = getPlayerLatestTips(playerId);
+      const t = tips.hasData ? tips.t : 75;
+      const i = tips.hasData ? tips.i : 75;
+      const p = tips.hasData ? tips.p : 80;
+      const s = tips.hasData ? tips.s : 75;
+
+      const setPair = (sId, nId, v) => {
+        const sEl = document.getElementById(sId);
+        const nEl = document.getElementById(nId);
+        if (sEl) sEl.value = v;
+        if (nEl) nEl.value = v;
+      };
+      setPair(`slider-tech`, `num-tech`, t);
+      setPair(`slider-insight`, `num-insight`, i);
+      setPair(`slider-pers`, `num-pers`, p);
+      setPair(`slider-speed`, `num-speed`, s);
+
+      const notesEl = document.getElementById(`eval-notes`);
+      if (notesEl) notesEl.value = tips.hasData ? tips.catatan : ``;
+      updateTipsPreview();
+    }
+
+    // Dedicated dual-input handlers (zero snap-back)
+    function clampScore(v) {
+      const n = Number(v);
+      if (Number.isNaN(n)) return 70;
+      return Math.max(30, Math.min(100, Math.round(n)));
+    }
+    function syncTechFromSlider(val) {
+      const el = document.getElementById(`num-tech`);
+      if (el) el.value = val;
+      updateTipsPreview();
+    }
+    function syncTechFromNumber(val) {
+      const el = document.getElementById(`slider-tech`);
+      if (el) el.value = clampScore(val);
+      updateTipsPreview();
+    }
+    function syncInsightFromSlider(val) {
+      const el = document.getElementById(`num-insight`);
+      if (el) el.value = val;
+      updateTipsPreview();
+    }
+    function syncInsightFromNumber(val) {
+      const el = document.getElementById(`slider-insight`);
+      if (el) el.value = clampScore(val);
+      updateTipsPreview();
+    }
+    function syncPersFromSlider(val) {
+      const el = document.getElementById(`num-pers`);
+      if (el) el.value = val;
+      updateTipsPreview();
+    }
+    function syncPersFromNumber(val) {
+      const el = document.getElementById(`slider-pers`);
+      if (el) el.value = clampScore(val);
+      updateTipsPreview();
+    }
+    function syncSpeedFromSlider(val) {
+      const el = document.getElementById(`num-speed`);
+      if (el) el.value = val;
+      updateTipsPreview();
+    }
+    function syncSpeedFromNumber(val) {
+      const el = document.getElementById(`slider-speed`);
+      if (el) el.value = clampScore(val);
+      updateTipsPreview();
+    }
+
+    function updateTipsPreview() {
+      const t = clampScore(document.getElementById(`num-tech`)?.value || 75);
+      const i = clampScore(document.getElementById(`num-insight`)?.value || 75);
+      const p = clampScore(document.getElementById(`num-pers`)?.value || 80);
+      const s = clampScore(document.getElementById(`num-speed`)?.value || 75);
+      const avg = (t + i + p + s) / 4;
+
+      const avgEl = document.getElementById(`eval-avg-preview`);
+      const chipEl = document.getElementById(`eval-avg-chip`);
+      const cardEl = document.getElementById(`eval-preview-card`);
+      if (!avgEl || !chipEl || !cardEl) return;
+
+      avgEl.textContent = `${formatScore(avg)} / 100`;
+      if (avg >= 86) {
+        chipEl.textContent = `Menonjol / Siap Progresi`;
+        chipEl.setAttribute(`data-status`, `ok`);
+        cardEl.setAttribute(`data-status`, `ok`);
+      } else if (avg >= 70) {
+        chipEl.textContent = `Sesuai Standar Filanesia`;
+        chipEl.setAttribute(`data-status`, `ok`);
+        cardEl.setAttribute(`data-status`, `ok`);
+      } else {
+        chipEl.textContent = `Perlu Pendampingan (<70)`;
+        chipEl.setAttribute(`data-status`, `warn`);
+        cardEl.setAttribute(`data-status`, `warn`);
+      }
+    }
+
+    async function saveTipsEvaluation() {
+      const playerId = document.getElementById(`eval-player`)?.value;
+      const periode = document.getElementById(`eval-period`)?.value || `Semester 2 — Des 2026`;
+      const t = clampScore(document.getElementById(`num-tech`)?.value || 75);
+      const i = clampScore(document.getElementById(`num-insight`)?.value || 75);
+      const p = clampScore(document.getElementById(`num-pers`)?.value || 80);
+      const s = clampScore(document.getElementById(`num-speed`)?.value || 75);
+      const catatan = (document.getElementById(`eval-notes`)?.value || ``).trim() || `Evaluasi rutin T.I.P.S Kurikulum Filanesia.`;
+      const fb = document.getElementById(`eval-feedback`);
+
+      if (!playerId) return;
+
+      const nextNum = appState.evaluations.length + 1;
+      appState.evaluations.push({
+        idEval: `EV-${String(nextNum).padStart(3, `0`)}`,
+        idPemain: playerId,
+        periode: periode,
+        t: t,
+        i: i,
+        p: p,
+        s: s,
+        catatan: catatan
+      });
+
+      await saveAppState();
+      renderAll();
+
+      if (fb) {
+        const player = appState.players.find(pl => pl.id === playerId);
+        fb.className = `feedback-msg show`;
+        fb.setAttribute(`data-type`, `ok`);
+        fb.textContent = `Evaluasi T.I.P.S untuk ${player ? player.nama : playerId} berhasil disimpan ke Rapor_Filanesia.`;
+      }
+    }
+
+    function updateMatchPreview() {
+      const playerId = document.getElementById(`match-player`)?.value;
+      const durasiEl = document.getElementById(`match-duration`);
+      const menitEl = document.getElementById(`match-minutes`);
+      const pctEl = document.getElementById(`match-preview-pct`);
+      const noteEl = document.getElementById(`match-preview-note`);
+      const cardEl = document.getElementById(`match-preview-card`);
+      if (!playerId || !durasiEl || !menitEl || !pctEl || !noteEl || !cardEl) return;
+
+      appState.selectedMatchPlayerId = playerId;
+      const durasi = Math.max(10, Number(durasiEl.value) || 40);
+      let menit = Math.max(0, Number(menitEl.value) || 0);
+      if (menit > durasi) {
+        menit = durasi;
+        menitEl.value = durasi;
+      }
+
+      const thisPct = (menit / durasi) * 100;
+      const curStats = getPlayerMatchStats(playerId);
+      const projPct = ((curStats.totalMenit + menit) / (curStats.totalDurasi + durasi)) * 100;
+
+      pctEl.textContent = `${formatPct(thisPct)} pada laga ini (Proyeksi kumulatif: ${formatPct(projPct)})`;
+      if (projPct >= 50) {
+        cardEl.setAttribute(`data-status`, `ok`);
+        noteEl.setAttribute(`data-status`, `ok`);
+        noteEl.textContent = `Memenuhi jaminan Equal Playing Time minimal 50%.`;
+      } else {
+        cardEl.setAttribute(`data-status`, `alert`);
+        noteEl.setAttribute(`data-status`, `alert`);
+        noteEl.textContent = `Perhatian: Proyeksi kumulatif masih di bawah 50%. Tambah menit bermain pada laga ini atau laga berikut.`;
+      }
+      renderMatchPlayerLog(playerId);
+    }
+
+    function renderMatchPlayerLog(playerId) {
+      const container = document.getElementById(`match-player-log`);
+      if (!container) return;
+      const logs = appState.matches.filter(m => m.idPemain === playerId);
+      if (logs.length === 0) {
+        container.innerHTML = `<div class="empty-state"><p>Belum ada catatan pertandingan untuk pemain ini.</p></div>`;
+        return;
+      }
+      const rows = logs.slice().reverse().map(m => {
+        const pct = (m.menit / m.durasi) * 100;
+        const st = pct >= 50 ? `ok` : `alert`;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(m.turnamen)}</strong><div style="font-size:0.8125rem; color:var(--on-surface-variant);">vs ${escapeHtml(m.lawan)}</div></td>
+            <td>${m.menit} / ${m.durasi} mnt <span class="chip" data-status="${st}">${formatPct(pct)}</span></td>
+            <td>${escapeHtml(m.aksi)}</td>
+          </tr>
+        `;
+      }).join(``);
+
+      container.innerHTML = `
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Pertandingan</th>
+                <th>Menit Bermain</th>
+                <th>Aksi Positif</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    async function saveMatchRecord() {
+      const playerId = document.getElementById(`match-player`)?.value;
+      const turnamen = (document.getElementById(`match-event`)?.value || ``).trim();
+      const lawan = (document.getElementById(`match-opponent`)?.value || ``).trim();
+      const durasi = Math.max(10, Number(document.getElementById(`match-duration`)?.value) || 40);
+      const menit = Math.min(durasi, Math.max(0, Number(document.getElementById(`match-minutes`)?.value) || 0));
+      const aksi = (document.getElementById(`match-actions`)?.value || ``).trim() || `Partisipasi Aktif`;
+      const kartu = document.getElementById(`match-card`)?.value || `Tidak Ada`;
+      const fb = document.getElementById(`match-feedback`);
+
+      if (!playerId || !turnamen || !lawan) {
+        if (fb) {
+          fb.className = `feedback-msg show`;
+          fb.setAttribute(`data-type`, `alert`);
+          fb.textContent = `Nama turnamen dan lawan pertandingan wajib diisi.`;
+        }
+        return;
+      }
+
+      const nextNum = appState.matches.length + 1;
+      appState.matches.push({
+        idMatch: `MT-${String(nextNum).padStart(3, `0`)}`,
+        idPemain: playerId,
+        turnamen: turnamen,
+        lawan: lawan,
+        durasi: durasi,
+        menit: menit,
+        aksi: aksi,
+        kartu: kartu
+      });
+
+      await saveAppState();
+      renderAll();
+
+      if (fb) {
+        const player = appState.players.find(pl => pl.id === playerId);
+        fb.className = `feedback-msg show`;
+        fb.setAttribute(`data-type`, `ok`);
+        fb.textContent = `Catatan ${menit}/${durasi} menit untuk ${player ? player.nama : playerId} tersimpan di Scouting_Match.`;
+      }
+    }
+
+    // TAB 4: RAPOR & PROFIL PEMAIN (PLAYER DOSSIER)
+    function onDossierPlayerSelect(playerId) {
+      appState.selectedDossierId = playerId;
+      renderDossier();
+      saveAppState();
+    }
+
+    function openPlayerDossier(playerId) {
+      appState.selectedDossierId = playerId;
+      const sel = document.getElementById(`dossier-player`);
+      if (sel) sel.value = playerId;
+      switchTab(`rapor`);
+      renderDossier();
+      saveAppState();
+    }
+
+    function togglePlayerForm(mode) {
+      const drawer = document.getElementById(`player-form-drawer`);
+      const titleEl = document.getElementById(`player-form-title`);
+      const idEl = document.getElementById(`pf-id`);
+      const namaEl = document.getElementById(`pf-nama`);
+      const ttlEl = document.getElementById(`pf-ttl`);
+      const kuEl = document.getElementById(`pf-ku`);
+      const posEl = document.getElementById(`pf-pos`);
+      const footEl = document.getElementById(`pf-foot`);
+      const ortuEl = document.getElementById(`pf-ortu`);
+      const fb = document.getElementById(`pf-feedback`);
+      if (!drawer || !titleEl || !idEl) return;
+
+      if (fb) fb.className = `feedback-msg`;
+      playerFormMode = mode;
+
+      if (mode === `edit`) {
+        const p = appState.players.find(pl => pl.id === appState.selectedDossierId);
+        if (!p) return;
+        titleEl.textContent = `Edit Profil Siswa: ${p.nama}`;
+        idEl.value = p.id;
+        idEl.readOnly = true;
+        if (namaEl) namaEl.value = p.nama;
+        if (ttlEl) ttlEl.value = p.ttl;
+        if (kuEl) kuEl.value = p.ku;
+        if (posEl) posEl.value = p.posisi;
+        if (footEl) footEl.value = p.kaki;
+        if (ortuEl) ortuEl.value = p.ortu;
+      } else {
+        titleEl.textContent = `Daftarkan Siswa Baru ke Master_Pemain`;
+        const nextIdx = appState.players.length + 1;
+        idEl.value = `PA-KU-${String(nextIdx).padStart(3, `0`)}`;
+        idEl.readOnly = false;
+        if (namaEl) namaEl.value = ``;
+        if (ttlEl) ttlEl.value = `Garut, `;
+        if (kuEl) kuEl.value = appState.filterKu !== `ALL` ? appState.filterKu : `KU-10 (2016)`;
+        if (posEl) posEl.value = `Gelandang`;
+        if (footEl) footEl.value = `Kanan`;
+        if (ortuEl) ortuEl.value = ``;
+      }
+      drawer.classList.add(`open`);
+    }
+
+    function closePlayerForm() {
+      const drawer = document.getElementById(`player-form-drawer`);
+      if (drawer) drawer.classList.remove(`open`);
+    }
+
+    async function savePlayerProfile() {
+      const id = (document.getElementById(`pf-id`)?.value || ``).trim();
+      const nama = (document.getElementById(`pf-nama`)?.value || ``).trim();
+      const ttl = (document.getElementById(`pf-ttl`)?.value || ``).trim();
+      const ku = document.getElementById(`pf-ku`)?.value || `KU-10 (2016)`;
+      const posisi = document.getElementById(`pf-pos`)?.value || `Gelandang`;
+      const kaki = document.getElementById(`pf-foot`)?.value || `Kanan`;
+      const ortu = (document.getElementById(`pf-ortu`)?.value || ``).trim();
+      const fb = document.getElementById(`pf-feedback`);
+
+      if (!id || !nama || !ttl || !ortu) {
+        if (fb) {
+          fb.className = `feedback-msg show`;
+          fb.setAttribute(`data-type`, `alert`);
+          fb.textContent = `ID Pemain, Nama Lengkap, TTL, dan Kontak Orang Tua wajib dilengkapi.`;
+        }
+        return;
+      }
+
+      if (playerFormMode === `edit`) {
+        const idx = appState.players.findIndex(p => p.id === id);
+        if (idx >= 0) {
+          appState.players[idx] = { id, nama, ttl, ku, posisi, kaki, ortu };
+        }
+      } else {
+        if (appState.players.some(p => p.id === id)) {
+          if (fb) {
+            fb.className = `feedback-msg show`;
+            fb.setAttribute(`data-type`, `alert`);
+            fb.textContent = `ID_Pemain ${id} sudah digunakan. Gunakan kode unik lain.`;
+          }
+          return;
+        }
+        appState.players.push({ id, nama, ttl, ku, posisi, kaki, ortu });
+        appState.selectedDossierId = id;
+      }
+
+      await saveAppState();
+      closePlayerForm();
+      renderAll();
+    }
+
+    function renderDossier() {
+      const container = document.getElementById(`dossier-content`);
+      if (!container) return;
+
+      const p = appState.players.find(pl => pl.id === appState.selectedDossierId) || appState.players[0];
+      if (!p) {
+        container.innerHTML = `<div class="empty-state"><p>Belum ada data siswa di Master_Pemain. Klik Tambah Pemain Baru di atas.</p></div>`;
+        return;
+      }
+
+      const att = getPlayerAttendanceStats(p.id);
+      const ept = getPlayerMatchStats(p.id);
+      const tips = getPlayerLatestTips(p.id);
+
+      const eptAdvice = ept.deficitNextMatch > 0
+        ? `Rekomendasi Manajer KU: berikan minimal +${ept.deficitNextMatch} menit bermain pada pertandingan berikutnya.`
+        : `Hak Equal Playing Time (≥50%) terpenuhi dengan baik.`;
+
+      const matchRows = ept.logs.length > 0
+        ? ept.logs.slice().reverse().map(m => {
+            const pct = (m.menit / m.durasi) * 100;
+            return `
+              <tr>
+                <td><strong>${escapeHtml(m.turnamen)}</strong><div style="font-size:0.8125rem; color:var(--on-surface-variant);">vs ${escapeHtml(m.lawan)}</div></td>
+                <td>${m.menit}/${m.durasi} mnt (${formatPct(pct)})</td>
+                <td>${escapeHtml(m.aksi)}</td>
+                <td>${escapeHtml(m.kartu)}</td>
+              </tr>
+            `;
+          }).join(``)
+        : `<tr><td colspan="4" style="color:var(--on-surface-variant);">Belum ada catatan pertandingan pada Scouting_Match.</td></tr>`;
+
+      const attRows = att.logs.length > 0
+        ? att.logs.slice().reverse().slice(0, 8).map(a => {
+            const st = a.status === `Hadir` ? `ok` : (a.status === `Alpa` ? `alert` : (a.status === `Sakit` ? `warn` : `info`));
+            return `
+              <tr>
+                <td style="white-space:nowrap;">${escapeHtml(a.tanggal)}</td>
+                <td>${escapeHtml(a.materi)}</td>
+                <td><span class="chip" data-status="${st}">${escapeHtml(a.status)}</span></td>
+              </tr>
+            `;
+          }).join(``)
+        : `<tr><td colspan="3" style="color:var(--on-surface-variant);">Belum ada riwayat presensi latihan.</td></tr>`;
+
+      container.innerHTML = `
+        <div class="card card-wrapper">
+          <div class="dossier-bio-grid">
+            <div>
+              <p class="kicker">Player Dossier Resmi • ${escapeHtml(p.id)}</p>
+              <h3 class="section-title" style="font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.85rem);">${escapeHtml(p.nama)}</h3>
+              <p class="section-sub">Kategori ${escapeHtml(p.ku)} • Posisi ${escapeHtml(p.posisi)} • Kurikulum Filanesia &amp; LTAD</p>
+            </div>
+            <div class="qr-badge">
+              <svg width="54" height="54" viewBox="0 0 36 36" aria-hidden="true" style="color:var(--primary);">
+                <rect x="2" y="2" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <rect x="6" y="6" width="4" height="4" fill="currentColor"/>
+                <rect x="22" y="2" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <rect x="26" y="6" width="4" height="4" fill="currentColor"/>
+                <rect x="2" y="22" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                <rect x="6" y="26" width="4" height="4" fill="currentColor"/>
+                <path d="M18 4v6M18 14v8M4 18h10M22 18h12M22 26h4v6h6M18 28v6" stroke="currentColor" stroke-width="2.5" fill="none"/>
+              </svg>
+              <span style="font-family:var(--font-label); font-size:0.75rem; font-weight:700; color:var(--on-surface);">${escapeHtml(p.id)}</span>
+            </div>
+          </div>
+
+          <div class="bio-meta-grid">
+            <div>
+              <div class="meta-item-label">Tempat, Tanggal Lahir</div>
+              <div class="meta-item-val">${escapeHtml(p.ttl)}</div>
+            </div>
+            <div>
+              <div class="meta-item-label">Kaki Dominan</div>
+              <div class="meta-item-val">${escapeHtml(p.kaki)}</div>
+            </div>
+            <div>
+              <div class="meta-item-label">Kontak Orang Tua / Wali</div>
+              <div class="meta-item-val">${escapeHtml(p.ortu)}</div>
+            </div>
+            <div>
+              <div class="meta-item-label">Periode Rapor Terbaru</div>
+              <div class="meta-item-val">${escapeHtml(tips.periode)}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Reference-Range Compliance Gauges -->
+        <div class="kpi-grid">
+          <article class="status-card" data-status="${att.status}">
+            <p class="kpi-label">Presensi Latihan (Syarat Min. 75%)</p>
+            <div style="display:flex; justify-content:space-between; align-items:baseline; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+              <span class="kpi-value">${formatPct(att.pct)}</span>
+              <span class="chip" data-status="${att.status}">${escapeHtml(att.label)}</span>
+            </div>
+            <div class="range-meter" aria-hidden="true">
+              <div class="range-band-bg" style="left:75%; width:25%;"></div>
+              <div class="range-fill" data-status="${att.status}" style="width:${Math.min(100, att.pct)}%;"></div>
+            </div>
+            <p class="kpi-caption">Hadir ${att.hadir} dari ${att.total} sesi (Sakit: ${att.sakit}, Izin: ${att.izin}, Alpa: ${att.alpa}).</p>
+          </article>
+
+          <article class="status-card" data-status="${ept.status}">
+            <p class="kpi-label">Equal Playing Time (Jaminan Min. 50%)</p>
+            <div style="display:flex; justify-content:space-between; align-items:baseline; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+              <span class="kpi-value">${ept.totalDurasi > 0 ? formatPct(ept.pct) : `—`}</span>
+              <span class="chip" data-status="${ept.status}">${escapeHtml(ept.label)}</span>
+            </div>
+            <div class="range-meter" aria-hidden="true">
+              <div class="range-band-bg" style="left:50%; width:50%;"></div>
+              <div class="range-fill" data-status="${ept.status}" style="width:${Math.min(100, ept.pct)}%;"></div>
+            </div>
+            <p class="kpi-caption">Total ${ept.totalMenit} dari ${ept.totalDurasi} menit laga. ${eptAdvice}</p>
+          </article>
+
+          <article class="status-card" data-status="${tips.status}">
+            <p class="kpi-label">Indeks Rapor T.I.P.S (Standar 70–100)</p>
+            <div style="display:flex; justify-content:space-between; align-items:baseline; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+              <span class="kpi-value">${tips.hasData ? formatScore(tips.avg) : `—`}</span>
+              <span class="chip" data-status="${tips.status}">${escapeHtml(tips.label)}</span>
+            </div>
+            <div class="range-meter" aria-hidden="true">
+              <div class="range-band-bg" style="left:70%; width:30%;"></div>
+              <div class="range-fill" data-status="${tips.status}" style="width:${Math.min(100, tips.avg)}%;"></div>
+            </div>
+            <p class="kpi-caption">T:${tips.t} • I:${tips.i} • P:${tips.p} • S:${tips.s}</p>
+          </article>
+        </div>
+
+        <!-- T.I.P.S Chart & Coach Feedback -->
+        <div class="two-col">
+          <div class="card">
+            <h3 class="chart-title">Grafik Rapor T.I.P.S ${escapeHtml(p.nama)}</h3>
+            <p class="chart-note">Area hijau menunjukkan zona target pembinaan Kurikulum Filanesia (70–100).</p>
+            <div class="chart-wrap" style="min-height: 280px;">
+              <canvas id="chart-dossier-tips"></canvas>
+            </div>
+          </div>
+          <div class="card">
+            <h3 class="chart-title">Rincian Skor &amp; Catatan Pelatih</h3>
+            <div class="table-scroll" style="margin-bottom: var(--space-md);">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Parameter T.I.P.S</th>
+                    <th>Skor</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>T — Technique</strong></td>
+                    <td>${tips.t}</td>
+                    <td><span class="chip" data-status="${tips.t >= 70 ? `ok` : `warn`}">${tips.t >= 70 ? `Sesuai Standar` : `Perlu Latihan`}</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>I — Insight (Taktik)</strong></td>
+                    <td>${tips.i}</td>
+                    <td><span class="chip" data-status="${tips.i >= 70 ? `ok` : `warn`}">${tips.i >= 70 ? `Sesuai Standar` : `Perlu Latihan`}</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>P — Personality (Karakter)</strong></td>
+                    <td>${tips.p}</td>
+                    <td><span class="chip" data-status="${tips.p >= 70 ? `ok` : `warn`}">${tips.p >= 70 ? `Sesuai Standar` : `Perlu Latihan`}</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>S — Speed (Fisik LTAD)</strong></td>
+                    <td>${tips.s}</td>
+                    <td><span class="chip" data-status="${tips.s >= 70 ? `ok` : `warn`}">${tips.s >= 70 ? `Sesuai Standar` : `Perlu Latihan`}</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout">
+              <div>
+                <h4 class="callout-title" style="font-size:1rem;">Catatan Pelatih &amp; Panduan Orang Tua</h4>
+                <p>${escapeHtml(tips.catatan)}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- History Logs -->
+        <div class="equal-two-col">
+          <div class="card">
+            <h3 class="chart-title">Riwayat Pertandingan (Scouting_Match)</h3>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Turnamen &amp; Lawan</th>
+                    <th>Menit Bermain</th>
+                    <th>Aksi Positif</th>
+                    <th>Kartu</th>
+                  </tr>
+                </thead>
+                <tbody>${matchRows}</tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h3 class="chart-title">Riwayat Kehadiran Terbaru (Presensi_Latihan)</h3>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>Materi Latihan</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>${attRows}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      renderDossierTipsChart(tips);
+    }
+
+    function renderDossierTipsChart(tips) {
+      const ctx = document.getElementById(`chart-dossier-tips`);
+      if (!ctx || typeof Chart === `undefined`) return;
+      if (dossierTipsChartInstance) dossierTipsChartInstance.destroy();
+
+      const cTeal = getCssVar(`--data-1`);
+      const cGreen = getCssVar(`--data-2`);
+      const cAmber = getCssVar(`--data-3`);
+      const cIndigo = getCssVar(`--data-4`);
+      const cGrid = getCssVar(`--outline-variant`);
+      const cText = getCssVar(`--on-surface-variant`);
+
+      dossierTipsChartInstance = new Chart(ctx, {
+        type: `bar`,
+        data: {
+          labels: [`Technique (T)`, `Insight (I)`, `Personality (P)`, `Speed (S)`],
+          datasets: [
+            {
+              label: `Skor Pemain`,
+              data: [tips.t, tips.i, tips.p, tips.s],
+              backgroundColor: [cTeal, cIndigo, cGreen, cAmber],
+              borderRadius: 4
+            },
+            {
+              label: `Batas Standar Filanesia (70)`,
+              data: [70, 70, 70, 70],
+              type: `line`,
+              borderColor: cGreen,
+              borderDash: [6, 4],
+              borderWidth: 2,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              grid: { color: cGrid },
+              ticks: { color: cText }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: cText }
+            }
+          },
+          plugins: {
+            legend: { position: `bottom`, labels: { color: cText } }
+          }
+        }
+      });
+    }
+
+    // TAB 5: DATABASE DOSSIER
+    function switchDbSheet(sheetName) {
+      appState.activeDbSheet = sheetName;
+      renderDatabaseView();
+      saveAppState();
+    }
+
+    function renderDatabaseView() {
+      const metaEl = document.getElementById(`db-sheet-meta`);
+      const container = document.getElementById(`db-table-container`);
+      if (!metaEl || !container) return;
+
+      const sheetBtns = {
+        Master_Pemain: document.getElementById(`db-btn-master`),
+        Rapor_Filanesia: document.getElementById(`db-btn-rapor`),
+        Presensi_Latihan: document.getElementById(`db-btn-presensi`),
+        Scouting_Match: document.getElementById(`db-btn-scouting`)
+      };
+
+      for (const [key, btn] of Object.entries(sheetBtns)) {
+        if (!btn) continue;
+        if (key === appState.activeDbSheet) {
+          btn.className = `btn btn-secondary btn-sm`;
+        } else {
+          btn.className = `btn btn-subtle btn-sm`;
+        }
+      }
+
+      const sheet = appState.activeDbSheet;
+      let headers = [];
+      let rows = [];
+      let desc = ``;
+
+      if (sheet === `Master_Pemain`) {
+        desc = `Pusat demografi pemain (${appState.players.length} baris). Semua tabel lain merujuk ke ID_Pemain di sini.`;
+        headers = [`ID_Pemain`, `Nama`, `TTL`, `Kategori_Tim`, `Posisi`, `Kaki_Dominan`, `Kontak_Ortu`];
+        rows = appState.players.map(p => [p.id, p.nama, p.ttl, p.ku, p.posisi, p.kaki, p.ortu]);
+      } else if (sheet === `Rapor_Filanesia`) {
+        desc = `Evaluasi periodik kurikulum T.I.P.S (${appState.evaluations.length} baris).`;
+        headers = [`ID_Evaluasi`, `ID_Pemain`, `Periode`, `Skor_Teknik`, `Insight_Taktik`, `Personaliti`, `Speed_Fisik`, `Catatan_Pelatih`];
+        rows = appState.evaluations.map(e => [e.idEval, e.idPemain, e.periode, e.t, e.i, e.p, e.s, e.catatan]);
+      } else if (sheet === `Presensi_Latihan`) {
+        desc = `Log kedisiplinan latihan untuk verifikasi syarat minimal 75% (${appState.attendance.length} baris, menampilkan 35 terbaru).`;
+        headers = [`ID_Presensi`, `ID_Pemain`, `Tanggal`, `Materi_Latihan`, `Status`];
+        rows = appState.attendance.slice().reverse().slice(0, 35).map(a => [a.idPresensi, a.idPemain, a.tanggal, a.materi, a.status]);
+      } else {
+        desc = `Statistik riil pertandingan untuk jaminan Equal Playing Time minimal 50% & data scouting (${appState.matches.length} baris).`;
+        headers = [`ID_Match`, `ID_Pemain`, `Nama_Turnamen`, `Lawan`, `Durasi_Laga`, `Menit_Bermain`, `Aksi_Positif`, `Kartu`];
+        rows = appState.matches.slice().reverse().map(m => [m.idMatch, m.idPemain, m.turnamen, m.lawan, m.durasi, m.menit, m.aksi, m.kartu]);
+      }
+
+      metaEl.textContent = desc;
+
+      const thHtml = headers.map(h => `<th>${escapeHtml(h)}</th>`).join(``);
+      const trHtml = rows.map(r => `<tr>${r.map(cell => `<td>${escapeHtml(cell)}</td>`).join(``)}</tr>`).join(``);
+
+      container.innerHTML = `
+        <div class="table-scroll">
+          <table>
+            <thead><tr>${thHtml}</tr></thead>
+            <tbody>${trHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // Export Helpers
+    function toCsvCell(val) {
+      const s = String(val ?? ``).replace(/"/g, `""`);
+      return `"${s}"`;
+    }
+
+    function exportCsvFile(filename, headers, rows) {
+      const lines = [headers.map(toCsvCell).join(`,`)];
+      for (const r of rows) {
+        lines.push(r.map(toCsvCell).join(`,`));
+      }
+      const csv = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+      }
+    }
+
+    function exportActiveSheetCsv() {
+      const s = appState.activeDbSheet;
+      if (s === `Master_Pemain`) {
+        exportCsvFile(`Master_Pemain_PutraAsgar.csv`,
+          [`ID_Pemain`, `Nama`, `TTL`, `Kategori_Tim`, `Posisi`, `Kaki_Dominan`, `Kontak_Ortu`],
+          appState.players.map(p => [p.id, p.nama, p.ttl, p.ku, p.posisi, p.kaki, p.ortu])
+        );
+      } else if (s === `Rapor_Filanesia`) {
+        exportCsvFile(`Rapor_Filanesia_PutraAsgar.csv`,
+          [`ID_Evaluasi`, `ID_Pemain`, `Periode`, `Skor_Teknik`, `Insight_Taktik`, `Personaliti`, `Speed_Fisik`, `Catatan_Pelatih`],
+          appState.evaluations.map(e => [e.idEval, e.idPemain, e.periode, e.t, e.i, e.p, e.s, e.catatan])
+        );
+      } else if (s === `Presensi_Latihan`) {
+        exportCsvFile(`Presensi_Latihan_PutraAsgar.csv`,
+          [`ID_Presensi`, `ID_Pemain`, `Tanggal`, `Materi_Latihan`, `Status`],
+          appState.attendance.map(a => [a.idPresensi, a.idPemain, a.tanggal, a.materi, a.status])
+        );
+      } else {
+        exportCsvFile(`Scouting_Match_PutraAsgar.csv`,
+          [`ID_Match`, `ID_Pemain`, `Nama_Turnamen`, `Lawan`, `Durasi_Laga`, `Menit_Bermain`, `Aksi_Positif`, `Kartu`],
+          appState.matches.map(m => [m.idMatch, m.idPemain, m.turnamen, m.lawan, m.durasi, m.menit, m.aksi, m.kartu])
+        );
+      }
+    }
+
+    function exportAllCsvZipSummary() {
+      const players = getFilteredPlayers();
+      const headers = [`ID_Pemain`, `Nama`, `KU`, `Posisi`, `Hadir_Sesi`, `Total_Sesi`, `Presensi_Pct`, `Status_75Pct`, `Menit_Bermain`, `Durasi_Total`, `EqualPlayingTime_Pct`, `Status_50Pct`, `T`, `I`, `P`, `S`, `Rata_TIPS`];
+      const rows = players.map(p => {
+        const a = getPlayerAttendanceStats(p.id);
+        const m = getPlayerMatchStats(p.id);
+        const t = getPlayerLatestTips(p.id);
+        return [p.id, p.nama, p.ku, p.posisi, a.hadir, a.total, a.pct.toFixed(1), a.label, m.totalMenit, m.totalDurasi, m.pct.toFixed(1), m.label, t.t, t.i, t.p, t.s, t.avg.toFixed(1)];
+      });
+      exportCsvFile(`Rekap_Kepatuhan_KU8_12_PutraAsgar.csv`, headers, rows);
+    }
+
+    function downloadSinglePlayerDossier() {
+      const p = appState.players.find(pl => pl.id === appState.selectedDossierId);
+      if (!p) return;
+      const a = getPlayerAttendanceStats(p.id);
+      const m = getPlayerMatchStats(p.id);
+      const t = getPlayerLatestTips(p.id);
+
+      const content = [
+        `====================================================`,
+        `RAPOR PEMAIN DIGITAL (PLAYER DOSSIER) — SSB PUTRA ASGAR FC`,
+        `Lapangan Korem 062/Tarumanagara, Garut | Kurikulum Filanesia & LTAD`,
+        `====================================================`,
+        `ID_Pemain        : ${p.id}`,
+        `Nama Lengkap     : ${p.nama}`,
+        `TTL              : ${p.ttl}`,
+        `Kategori Tim     : ${p.ku}`,
+        `Posisi           : ${p.posisi} (Kaki Dominan: ${p.kaki})`,
+        `Kontak Orang Tua : ${p.ortu}`,
+        ``,
+        `1. KEDISIPLINAN PRESENSI LATIHAN (Syarat Min. 75%)`,
+        `   Kehadiran     : ${a.hadir} / ${a.total} sesi (${a.pct.toFixed(1)}%) — ${a.label}`,
+        `   Rincian       : Sakit ${a.sakit}, Izin ${a.izin}, Alpa ${a.alpa}`,
+        ``,
+        `2. EQUAL PLAYING TIME (Jaminan Min. 50%)`,
+        `   Menit Bermain : ${m.totalMenit} / ${m.totalDurasi} menit (${m.pct.toFixed(1)}%) — ${m.label}`,
+        ``,
+        `3. EVALUASI T.I.P.S (${t.periode})`,
+        `   Technique (T) : ${t.t}`,
+        `   Insight (I)   : ${t.i}`,
+        `   Personality(P): ${t.p}`,
+        `   Speed (S)     : ${t.s}`,
+        `   Indeks Rata2  : ${t.avg.toFixed(1)} / 100 (${t.label})`,
+        `   Catatan       : ${t.catatan}`,
+        `====================================================`
+      ].join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `Rapor_${p.id}_${p.nama.replace(/\s+/g, `_`)}.txt`
+        });
+      }
+    }
+
+    // Navigation & Global Filters
+    function switchTab(tabKey) {
+      appState.activeTab = tabKey;
+      const keys = [`overview`, `presensi`, `penilaian`, `rapor`, `database`];
+      for (const k of keys) {
+        const btn = document.getElementById(`tab-btn-${k}`);
+        const panel = document.getElementById(`panel-${k}`);
+        const active = k === tabKey;
+        if (btn) btn.setAttribute(`aria-selected`, active ? `true` : `false`);
+        if (panel) {
+          if (active) panel.classList.add(`active`);
+          else panel.classList.remove(`active`);
+        }
+      }
+
+      if (tabKey === `overview`) renderOverview();
+      if (tabKey === `rapor`) renderDossier();
+      if (tabKey === `database`) renderDatabaseView();
+      if (typeof lucide !== `undefined`) lucide.createIcons();
+      saveAppState();
+    }
+
+    function onFilterKuChange(val) {
+      appState.filterKu = val;
+      renderAll();
+      saveAppState();
+    }
+
+    function onRoleChange(val) {
+      appState.filterRole = val;
+      renderRoleCallout();
+      if (val === `manager`) switchTab(`overview`);
+      else if (val === `secretary`) switchTab(`presensi`);
+      else if (val === `coach`) switchTab(`penilaian`);
+      else if (val === `parent`) switchTab(`rapor`);
+      saveAppState();
+    }
+
+    function onSearchChange(val) {
+      appState.filterSearch = val;
+      renderAll();
+    }
+
+    async function handleResetData(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Klik lagi untuk konfirmasi reset`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i> Reset Data Awal`;
+            if (typeof lucide !== `undefined`) lucide.createIcons();
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i> Reset Data Awal`;
+      appState = JSON.parse(JSON.stringify(INITIAL_STATE));
+      draftAttendance = {};
+      syncFilterControlsFromState();
+      await saveAppState();
+      renderAll();
+    }
+
+    function syncFilterControlsFromState() {
+      const fKu = document.getElementById(`filter-ku`);
+      const fRole = document.getElementById(`filter-role`);
+      const fSearch = document.getElementById(`filter-search`);
+      if (fKu) fKu.value = appState.filterKu || `ALL`;
+      if (fRole) fRole.value = appState.filterRole || `manager`;
+      if (fSearch) fSearch.value = appState.filterSearch || ``;
+    }
+
+    function renderAll() {
+      renderRoleCallout();
+      renderKpis();
+      populatePlayerSelectors();
+      renderOverview();
+      renderAttendanceChecklist();
+      renderAttendanceHistory();
+      loadTipsIntoForm(appState.selectedEvalId);
+      updateMatchPreview();
+      renderDossier();
+      renderDatabaseView();
+      if (typeof lucide !== `undefined`) lucide.createIcons();
+    }
+
+    // Initialization
+    async function initApp() {
+      const attDate = document.getElementById(`att-date`);
+      if (attDate && !attDate.value) attDate.value = `2026-12-07`;
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && Array.isArray(saved.players) && saved.players.length > 0) {
+            appState = saved;
+          }
+        }
+      } catch (err) {
+        console.warn(`Gagal memuat state tersimpan:`, err);
+      }
+
+      syncFilterControlsFromState();
+      renderAll();
+      switchTab(appState.activeTab || `overview`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
